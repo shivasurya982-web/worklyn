@@ -63,7 +63,7 @@
   }
 
   body {
-    background-color: var(--wl-bg-base);
+    background-color: transparent;
     color: var(--wl-text-primary);
     font-family: var(--wl-font-sans);
     overflow-x: hidden;
@@ -123,7 +123,7 @@
 .wl-ambient-bg {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   overflow: hidden;
   background-color: var(--wl-bg-base);

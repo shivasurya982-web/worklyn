@@ -1,5 +1,5 @@
-import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 // Direct import for instant home paint
@@ -43,13 +43,54 @@ const AdminSettings = lazy(() => import('../pages/admin/AdminSettings'));
 const AdminComplaints = lazy(() => import('../pages/admin/AdminComplaints'));
 
 const PageLoader = () => (
-  <div className="min-h-[60vh] flex items-center justify-center bg-transparent">
+  <div className="min-h-[60vh] flex items-center justify-center bg-transparent relative z-10">
     <div className="wl-glass px-6 py-4 flex items-center gap-3">
       <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#C93A1D] border-t-transparent" />
       <span className="text-xs font-semibold text-[#4A2521]">Loading...</span>
     </div>
   </div>
 );
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+};
+
+class RouteErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(err) {
+    console.error('Route load error:', err);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center p-6 relative z-10">
+          <div className="wl-glass p-6 max-w-sm w-full text-center space-y-4">
+            <p className="text-sm font-bold text-[#2A1517]">Page failed to load</p>
+            <p className="text-xs text-[#4A2521]">Please reload to get the latest version.</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="primary-pill-btn px-6 py-2.5 text-xs font-semibold cursor-pointer"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { isAuthenticated, role, loading } = useAuth();
@@ -71,8 +112,10 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
 const AppRouter = () => {
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Routes>
+    <RouteErrorBoundary>
+      <ScrollToTop />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
       {/* Public Routes */}
       <Route path="/" element={<Home />} />
       <Route path="/search" element={<SearchPage />} />
@@ -253,7 +296,8 @@ const AppRouter = () => {
       {/* Fallback Catch-All - 404 */}
       <Route path="*" element={<NotFound />} />
     </Routes>
-    </Suspense>
+      </Suspense>
+    </RouteErrorBoundary>
   );
 };
 

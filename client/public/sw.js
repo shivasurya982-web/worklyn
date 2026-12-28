@@ -1,15 +1,13 @@
-const CACHE_NAME = 'worklyn-v1';
+const CACHE_NAME = 'worklyn-v2';
 
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
   '/manifest.json',
   '/favicon.svg',
   '/logo.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
-  '/maskable-icon-512x512.png'
+  '/maskable-icon-512x512.png',
 ];
 
 // Install Event
@@ -24,7 +22,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate Event
+// Activate Event - purge old caches so updated JS modules are never blocked by stale cache
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -50,8 +48,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. DO NOT CACHE API requests, Socket.IO websockets, or Uploads
+  // 2. Bypass local dev server modules and API/Socket/Uploads completely
+  const isLocalDevHost =
+    url.hostname === 'localhost' ||
+    url.hostname === '127.0.0.1';
+
+  const isViteDevPath =
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/node_modules/');
+
   if (
+    isLocalDevHost ||
+    isViteDevPath ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io') ||
     url.pathname.startsWith('/uploads/') ||
@@ -60,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Navigation requests (HTML Pages / App Shell)
+  // 3. Navigation requests (HTML Pages / App Shell) - Network-First
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -78,20 +87,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Static assets (JS, CSS, Images, Fonts) - Stale-While-Revalidate
+  // 4. Static hashed assets in production - Network-First with cache fallback
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
+    fetch(request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(request))
   );
 });

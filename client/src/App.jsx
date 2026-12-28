@@ -13,7 +13,9 @@ function App() {
         <NotificationProvider>
           <Router>
             <AmbientFluidBackground />
-            <AppRouter />
+            <div className="relative z-10 min-h-screen min-h-dvh">
+              <AppRouter />
+            </div>
           </Router>
         </NotificationProvider>
       </SocketProvider>
