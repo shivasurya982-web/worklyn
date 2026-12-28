@@ -23,7 +23,8 @@
   --wl-glass-shadow-hover: 0 18px 48px rgba(132, 48, 28, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 
   /* Typography & Ink */
-  --wl-font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --wl-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --wl-font-display: "Playfair Display", "Instrument Serif", Georgia, serif;
   --wl-text-primary: #2A1517;
   --wl-text-secondary: #4A2521;
   --wl-text-muted: #6E453F;
@@ -73,10 +74,17 @@
     line-height: 1.5;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--wl-font-sans);
-    line-height: 1.2;
+  h1, h2, h3 {
+    font-family: var(--wl-font-display);
+    line-height: 1.16;
     letter-spacing: -0.02em;
+    color: var(--wl-text-primary);
+  }
+
+  h4, h5, h6 {
+    font-family: var(--wl-font-sans);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     color: var(--wl-text-primary);
   }
 
