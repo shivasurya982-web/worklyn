@@ -155,16 +155,20 @@ const RegisterWorker = () => {
   };
 
   return (
-    <div className="min-h-screen min-h-dvh bg-transparent flex flex-col items-center justify-center p-4 sm:p-6 pt-20 pb-10 relative overflow-x-clip">
-      <Link
-        to="/"
-        className="fixed top-[max(1rem,env(safe-area-inset-top,0px))] left-4 sm:left-6 z-20 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 wl-glass !rounded-full text-text-primary text-xs font-semibold hover:bg-white/75 transition-transform duration-[120ms] active:scale-[0.97]"
-      >
-        <Home className="w-4 h-4 text-accent-main" />
-        <span>Home</span>
-      </Link>
+    <div className="min-h-screen min-h-dvh bg-transparent flex flex-col overflow-x-clip">
+      {/* Top Bar */}
+      <div className="container-responsive pt-[max(1rem,env(safe-area-inset-top,0px))] pb-2 relative z-20 shrink-0">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 wl-glass !rounded-full text-text-primary text-xs font-semibold hover:bg-white/75 transition-transform duration-[120ms] active:scale-[0.97]"
+        >
+          <Home className="w-4 h-4 text-accent-main shrink-0" />
+          <span>Home</span>
+        </Link>
+      </div>
 
-      <div className="max-w-xl w-full relative z-10 my-auto animate-fade-in">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 pb-[max(2rem,env(safe-area-inset-bottom,0px))] relative z-10">
+        <div className="max-w-xl w-full animate-fade-in">
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex items-center gap-2 mb-2">
             <img src="/logo.png" alt="Worklyn Logo" className="h-10 w-auto object-contain mx-auto" />
@@ -345,6 +349,7 @@ const RegisterWorker = () => {
             </p>
           </div>
         </GlassCard>
+        </div>
       </div>
     </div>
   );
