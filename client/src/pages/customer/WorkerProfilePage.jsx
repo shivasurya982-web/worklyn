@@ -10,11 +10,13 @@ import {
   Calendar,
   Sparkles,
   LayoutGrid,
-  Maximize2
+  Maximize2,
 } from 'lucide-react';
 import Navbar from '../../components/layout/Navbar';
 import GlassCard from '../../components/common/GlassCard';
 import PremiumButton from '../../components/common/PremiumButton';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
+import EmptyState from '../../components/common/EmptyState';
 import { getImageUrl, handleImageError, DEFAULT_AVATAR, DEFAULT_COVER } from '../../utils/imageUtils';
 import Badge from '../../components/common/Badge';
 import RatingStars from '../../components/common/RatingStars';
@@ -28,27 +30,28 @@ const ReviewItem = ({ review }) => {
   const [showComment, setShowComment] = useState(false);
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-orange-50/50 border border-orange-100/60 space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+    <div className="p-4 sm:p-5 rounded-[22px] bg-white/50 border border-white/75 space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <img
             src={getImageUrl(review.customer?.avatar, DEFAULT_AVATAR(review.customer?.name || 'Customer'))}
             alt={review.customer?.name}
             onError={(e) => handleImageError(e, DEFAULT_AVATAR(review.customer?.name || 'Customer'))}
-            className="w-10 h-10 rounded-xl object-cover border border-accent-main shadow-xs"
+            className="w-10 h-10 rounded-full object-cover border border-white shadow-xs shrink-0"
           />
           <div className="min-w-0">
-            <span className="text-xs font-black text-text-primary uppercase tracking-tight truncate block">
+            <span className="text-sm font-bold text-text-primary truncate block">
               {review.customer?.name || 'Customer'}
             </span>
-            <p className="text-[8px] font-bold text-text-muted uppercase tracking-wider mt-0.5">Verified Customer</p>
+            <p className="text-xs font-medium text-text-muted">Verified Customer</p>
           </div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           <RatingStars rating={review.rating} size="xs" />
           <button
+            type="button"
             onClick={() => setShowComment(!showComment)}
-            className="text-[9px] font-bold text-accent-main hover:underline uppercase tracking-wider"
+            className="min-h-[36px] px-2 text-xs font-semibold text-accent-main hover:underline cursor-pointer"
           >
             {showComment ? 'Hide Review' : 'Read Review'}
           </button>
@@ -56,14 +59,14 @@ const ReviewItem = ({ review }) => {
       </div>
 
       {showComment && (
-        <div className="animate-fade-in pt-1">
-          <p className="text-xs text-text-secondary leading-relaxed font-semibold italic">
-            "{review.comment}"
+        <div className="animate-fade-in pt-2 border-t border-white/60">
+          <p className="text-sm text-text-secondary leading-relaxed font-medium italic">
+            &ldquo;{review.comment}&rdquo;
           </p>
           {review.workerReply && (
-            <div className="p-3 bg-white rounded-xl text-xs text-text-primary mt-3 border border-gray-200 ml-4">
-              <span className="font-black text-accent-main block mb-1 uppercase tracking-wider text-[10px]">Worker's Reply:</span>
-              <p className="font-medium">"{review.workerReply}"</p>
+            <div className="p-3.5 bg-white/65 rounded-2xl text-xs text-text-primary mt-3 border border-white/80 ml-3">
+              <span className="font-bold text-accent-main block mb-1">Worker&apos;s Reply:</span>
+              <p className="font-medium">&ldquo;{review.workerReply}&rdquo;</p>
             </div>
           )}
         </div>
@@ -128,8 +131,10 @@ const WorkerProfilePage = () => {
     try {
       const res = await API.get('/bookings?status=completed');
       if (res.success) {
-        const list = Array.isArray(res.data) ? res.data : (res.data?.bookings || []);
-        const pending = list.find(b => String(b.worker?._id || b.worker) === String(id) && !b.isReviewed);
+        const list = Array.isArray(res.data) ? res.data : res.data?.bookings || [];
+        const pending = list.find(
+          (b) => String(b.worker?._id || b.worker) === String(id) && !b.isReviewed
+        );
         setPendingBooking(pending || null);
       }
     } catch (err) {}
@@ -154,7 +159,9 @@ const WorkerProfilePage = () => {
     try {
       const res = await API.get('/customers/favorites');
       if (res.success && res.data) {
-        const favWorkerIds = (res.data || []).map((f) => (f.worker?._id || f.worker || f._id || f).toString());
+        const favWorkerIds = (res.data || []).map((f) =>
+          (f.worker?._id || f.worker || f._id || f).toString()
+        );
         setIsFavorite(favWorkerIds.includes(String(id)));
       }
     } catch {
@@ -176,7 +183,7 @@ const WorkerProfilePage = () => {
       } else {
         await API.post(`/customers/favorites/${id}`);
         setIsFavorite(true);
-        showToast('Saved', 'Worker added to favorites! ❤️', 'success');
+        showToast('Saved', 'Worker added to favorites!', 'success');
       }
     } catch (err) {
       showToast('Error', err.message, 'error');
@@ -212,7 +219,8 @@ const WorkerProfilePage = () => {
       } else {
         payload.endDate = endDate;
         payload.scheduledTime = '00:00';
-        payload.workingHours = workingHours === 'full-day' ? 'Full Day (8am - 8pm)' : customHours;
+        payload.workingHours =
+          workingHours === 'full-day' ? 'Full Day (8am - 8pm)' : customHours;
       }
 
       const res = await API.post('/bookings', payload);
@@ -266,24 +274,24 @@ const WorkerProfilePage = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-transparent flex flex-col justify-center items-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-accent-main border-t-transparent" />
-      </div>
-    );
+    return <LoadingSpinner fullScreen message="Loading worker profile..." />;
   }
 
   if (!worker) {
     return (
-      <div className="min-h-screen bg-transparent flex flex-col">
+      <div className="min-h-screen min-h-dvh bg-transparent flex flex-col">
         <Navbar />
-        <div className="flex-1 flex flex-col items-center justify-center py-28 text-center">
-          <div className="w-20 h-20 bg-orange-50 rounded-2xl flex items-center justify-center mb-6 border border-orange-100">
-            <Sparkles className="w-10 h-10 text-accent-main" />
-          </div>
-          <h2 className="text-2xl font-sora font-black text-text-primary uppercase tracking-tight">Worker Not Found</h2>
-          <p className="text-xs font-bold text-text-muted mt-2 mb-8 uppercase tracking-wider">We could not find the worker profile you are looking for.</p>
-          <PremiumButton variant="gold" size="lg" onClick={() => navigate('/search')}>GO BACK TO SEARCH</PremiumButton>
+        <div className="flex-1 flex items-center justify-center pt-24 pb-16 px-4 relative z-10">
+          <EmptyState
+            icon={Sparkles}
+            title="Worker Not Found"
+            description="We could not find the worker profile you are looking for."
+            action={
+              <PremiumButton variant="gold" size="lg" onClick={() => navigate('/search')}>
+                Go Back to Search
+              </PremiumButton>
+            }
+          />
         </div>
       </div>
     );
@@ -292,125 +300,136 @@ const WorkerProfilePage = () => {
   const today = new Date().toISOString().split('T')[0];
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col relative overflow-hidden">
+    <div className="min-h-screen min-h-dvh bg-transparent flex flex-col relative overflow-x-clip">
       <Navbar />
 
-      <main className="pt-28 sm:pt-36 pb-20 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 relative z-10">
+      <main className="pt-24 sm:pt-28 pb-20 flex-1 container-responsive relative z-10">
         {/* Profile Header */}
-        <div className="relative rounded-[2.5rem] overflow-hidden mb-10 shadow-sm border border-white/60 group">
-          <img
-            src={getImageUrl(worker.coverImage, DEFAULT_COVER)}
-            alt="Cover"
-            onError={(e) => handleImageError(e, DEFAULT_COVER)}
-            className="w-full h-60 md:h-80 object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#F3F4F6] via-[#F3F4F6]/40 to-transparent" />
+        <GlassCard hover={false} className="p-0 overflow-hidden mb-8">
+          <div className="relative h-48 sm:h-64 md:h-72 overflow-hidden">
+            <img
+              src={getImageUrl(worker.coverImage, DEFAULT_COVER)}
+              alt="Cover"
+              onError={(e) => handleImageError(e, DEFAULT_COVER)}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#2A1517]/55 via-[#2A1517]/15 to-transparent" />
+          </div>
 
-          <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6 text-text-primary">
-            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left">
+          <div className="p-5 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5 text-center sm:text-left -mt-16 sm:-mt-20 relative z-10">
               <div className="relative shrink-0">
                 <img
                   src={getImageUrl(worker.avatar, DEFAULT_AVATAR(worker.name))}
                   alt={worker.name}
                   onError={(e) => handleImageError(e, DEFAULT_AVATAR(worker.name))}
-                  className="w-24 h-24 md:w-28 md:h-28 rounded-2xl object-cover border-4 border-white shadow-md"
+                  className="w-24 h-24 md:w-28 md:h-28 rounded-[24px] object-cover border-4 border-white shadow-md"
                 />
-                {worker.isAvailable && <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full border-2 border-white shadow-xs" />}
+                {worker.isAvailable && (
+                  <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-[#147A4B] rounded-full border-2 border-white shadow-xs" />
+                )}
               </div>
-              <div className="min-w-0">
-                <div className="flex flex-col sm:flex-row items-center gap-3 flex-wrap">
-                  <h1 className="text-2xl md:text-4xl font-sora font-black text-text-primary tracking-tight uppercase truncate">{worker.name}</h1>
+              <div className="min-w-0 pt-2">
+                <div className="flex flex-col sm:flex-row items-center gap-2.5 flex-wrap">
+                  <h1 className="text-2xl md:text-3xl font-extrabold text-text-primary tracking-tight">
+                    {worker.name}
+                  </h1>
                   {worker.isVerified && (
-                    <Badge variant="verified" size="sm" className="px-3 py-1 !rounded-lg">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-white" /> VERIFIED
+                    <Badge variant="verified" size="sm">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-white" /> Verified
                     </Badge>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
-                   <div className="bg-white/80 backdrop-blur-md px-3 py-1 rounded-lg border border-white/60">
-                      <span className="text-[10px] font-black text-accent-main uppercase tracking-wider">{worker.profession}</span>
-                   </div>
-                   {worker.category && (
-                     <div className="bg-white/80 backdrop-blur-md px-3 py-1 rounded-lg border border-white/60">
-                        <span className="text-[10px] font-black text-text-secondary uppercase tracking-wider">{worker.category.name}</span>
-                     </div>
-                   )}
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2.5">
+                  <Badge variant="orange" size="sm">
+                    {worker.profession}
+                  </Badge>
+                  {worker.category && (
+                    <Badge variant="default" size="sm">
+                      {worker.category.name}
+                    </Badge>
+                  )}
                 </div>
-                <p className="text-xs font-bold text-text-secondary mt-3 flex items-center justify-center sm:justify-start gap-1.5 uppercase tracking-wider">
-                  <MapPin className="w-4 h-4 text-accent-main" /> {worker.address?.city || 'City'}
+                <p className="text-xs font-semibold text-text-secondary mt-2.5 flex items-center justify-center sm:justify-start gap-1.5">
+                  <MapPin className="w-4 h-4 text-accent-main" /> {worker.address?.city || 'Local Area'}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-end">
-              <button
+            <div className="flex items-center gap-2.5 flex-wrap justify-center sm:justify-end">
+              <PremiumButton
+                type="button"
+                variant="outline"
+                size="md"
+                icon={MessageSquare}
                 onClick={handleStartChat}
-                className="px-5 py-3 rounded-xl bg-white/80 hover:bg-white text-text-primary text-[11px] font-black flex items-center gap-2 shadow-xs backdrop-blur-md transition-all uppercase tracking-wider border border-white/60 cursor-pointer"
               >
-                <MessageSquare className="w-4 h-4 text-accent-main" /> CHAT FOR PRICING
-              </button>
-
-              <button
-                onClick={handleToggleFavorite}
-                className={`px-5 py-3 rounded-xl text-[11px] font-black flex items-center gap-2 shadow-xs backdrop-blur-md transition-all uppercase tracking-wider border cursor-pointer ${
-                  isFavorite
-                    ? 'bg-red-50 text-red-600 border-red-200'
-                    : 'bg-white/80 text-text-primary border-white/60 hover:bg-white'
-                }`}
-              >
-                <Heart className={`w-4 h-4 ${isFavorite ? 'fill-red-500' : ''}`} />
-                {isFavorite ? 'SAVED' : 'SAVE'}
-              </button>
+                Chat for Pricing
+              </PremiumButton>
 
               <PremiumButton
+                type="button"
+                variant={isFavorite ? 'danger' : 'outline'}
+                size="md"
+                icon={Heart}
+                onClick={handleToggleFavorite}
+              >
+                {isFavorite ? 'Saved' : 'Save'}
+              </PremiumButton>
+
+              <PremiumButton
+                type="button"
                 variant="gold"
-                size="lg"
+                size="md"
                 onClick={() => setBookingModalOpen(true)}
                 disabled={!worker.isAvailable}
-                className="px-8 shadow-xs w-full sm:w-auto"
+                className="w-full sm:w-auto"
               >
-                {worker.isAvailable ? 'BOOK NOW' : 'NOT AVAILABLE'}
+                {worker.isAvailable ? 'Book Now' : 'Not Available'}
               </PremiumButton>
             </div>
           </div>
-        </div>
+        </GlassCard>
 
         {/* Content Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           {/* Left Column */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-6 sm:space-y-8">
             {/* About */}
-            <GlassCard goldBorder className="p-6 sm:p-8 rounded-[2rem] !bg-white/80 border border-white/60 shadow-xs relative overflow-hidden">
-              <h3 className="font-sora font-black text-xl text-text-primary mb-4 uppercase tracking-tight flex items-center gap-3">
-                 <div className="w-1.5 h-6 bg-accent-main rounded-full" /> BIO
+            <GlassCard goldBorder hover={false}>
+              <h3 className="font-bold text-lg text-text-primary mb-3 flex items-center gap-2.5">
+                <span className="w-1.5 h-5 bg-accent-main rounded-full" /> Bio
               </h3>
-              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-semibold italic">
-                 "{worker.description || 'Professional local service provider with years of experience.'}"
+              <p className="text-sm text-text-secondary leading-relaxed font-medium italic">
+                &ldquo;{worker.description || 'Professional local service provider with years of experience.'}&rdquo;
               </p>
             </GlassCard>
 
             {/* Portfolio */}
             {worker.portfolio?.length > 0 && (
-              <GlassCard className="p-6 sm:p-8 rounded-[2rem] !bg-white/80 border border-white/60 shadow-xs">
-                <h3 className="font-sora font-black text-xl text-text-primary mb-6 uppercase tracking-tight flex items-center gap-3">
-                   <div className="w-1.5 h-6 bg-accent-main rounded-full" /> WORK PHOTOS
+              <GlassCard hover={false}>
+                <h3 className="font-bold text-lg text-text-primary mb-5 flex items-center gap-2.5">
+                  <span className="w-1.5 h-5 bg-accent-main rounded-full" /> Work Photos
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {worker.portfolio.map((item, idx) => (
-                    <div key={idx} className="flex flex-col rounded-2xl overflow-hidden border border-gray-200 bg-white hover:border-accent-main/40 transition-all group shadow-xs">
-                      <div className="h-48 overflow-hidden bg-gray-100 relative">
+                    <div
+                      key={idx}
+                      className="flex flex-col rounded-[22px] overflow-hidden border border-white/80 bg-white/50 group shadow-xs"
+                    >
+                      <div className="h-48 overflow-hidden relative">
                         <img
                           src={getImageUrl(item.url || item, DEFAULT_COVER)}
                           alt={item.title || `Work Photo ${idx}`}
                           onError={(e) => handleImageError(e, DEFAULT_COVER)}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       </div>
                       <div className="p-4">
-                        <h4 className="font-sora font-black text-xs text-text-primary mb-1 uppercase tracking-tight">
+                        <h4 className="font-bold text-sm text-text-primary mb-1">
                           {item.title || `Job Completion #${idx + 1}`}
                         </h4>
-                        <p className="text-[11px] text-text-muted font-medium italic leading-relaxed line-clamp-2">
+                        <p className="text-xs text-text-secondary font-medium italic leading-relaxed line-clamp-2">
                           {item.description ? `"${item.description}"` : 'Photo of a successfully completed job.'}
                         </p>
                       </div>
@@ -421,21 +440,28 @@ const WorkerProfilePage = () => {
             )}
 
             {/* Reviews */}
-            <GlassCard className="p-6 sm:p-8 rounded-[2rem] !bg-white/80 border border-white/60 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
+            <GlassCard hover={false}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
                 <div>
-                  <h3 className="font-sora font-black text-xl text-text-primary uppercase tracking-tight flex items-center gap-3">
-                     <div className="w-1.5 h-6 bg-accent-main rounded-full" /> REVIEWS
+                  <h3 className="font-bold text-lg text-text-primary flex items-center gap-2.5">
+                    <span className="w-1.5 h-5 bg-accent-main rounded-full" /> Reviews
                   </h3>
                   <div className="flex items-center gap-2 mt-2">
                     <RatingStars rating={worker.rating || 0} size="xs" />
-                    <span className="text-xs font-bold text-accent-main uppercase tracking-wider">({worker.rating || 0} Rating)</span>
+                    <span className="text-xs font-semibold text-accent-main">
+                      ({worker.rating || 0} Rating)
+                    </span>
                   </div>
                 </div>
 
                 {pendingBookingForReview && (
-                  <PremiumButton variant="outline" size="sm" icon={Star} onClick={() => setReviewModalOpen(true)} className="px-5 font-black uppercase tracking-wider">
-                    WRITE REVIEW
+                  <PremiumButton
+                    variant="outline"
+                    size="sm"
+                    icon={Star}
+                    onClick={() => setReviewModalOpen(true)}
+                  >
+                    Write Review
                   </PremiumButton>
                 )}
               </div>
@@ -447,8 +473,8 @@ const WorkerProfilePage = () => {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-16 bg-orange-50/40 rounded-2xl border-2 border-dashed border-orange-100/80">
-                   <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest">NO REVIEWS YET.</p>
+                <div className="text-center py-12 bg-white/40 rounded-[22px] border border-white/70">
+                  <p className="text-xs font-semibold text-text-muted">No reviews yet.</p>
                 </div>
               )}
             </GlassCard>
@@ -456,55 +482,64 @@ const WorkerProfilePage = () => {
 
           {/* Right Column */}
           <div className="space-y-6">
-            <GlassCard orangeBorder className="p-6 sm:p-8 rounded-[2rem] space-y-5 !bg-white/80 border border-white/80 shadow-xs">
-              <h3 className="font-sora font-black text-base text-text-primary border-b border-gray-100 pb-4 uppercase tracking-wider">
-                DETAILS
+            <GlassCard orangeBorder hover={false} className="space-y-5">
+              <h3 className="font-bold text-base text-text-primary border-b border-white/60 pb-3.5">
+                Details
               </h3>
 
               <div className="space-y-3">
-                 <div className="flex items-center justify-between p-3.5 bg-orange-50/50 rounded-xl border border-orange-100/60">
-                   <span className="text-[9px] font-black text-text-muted uppercase tracking-wider">STATUS</span>
-                   <Badge variant="verified" size="xs" className="font-black">ACTIVE</Badge>
-                 </div>
+                <div className="flex items-center justify-between p-3.5 bg-white/50 rounded-[18px] border border-white/75">
+                  <span className="text-xs font-semibold text-text-muted">Status</span>
+                  <Badge variant="verified" size="xs">
+                    Active
+                  </Badge>
+                </div>
 
-                 <div className="flex flex-col p-3.5 bg-orange-50/50 rounded-xl border border-orange-100/60 space-y-1">
-                   <span className="text-[9px] font-black text-text-muted uppercase tracking-wider">PRICING</span>
-                   <p className="text-xs font-black text-text-primary uppercase tracking-tight">Price varies by work</p>
-                   <p className="text-[9px] text-accent-main font-bold uppercase tracking-wider">Contact worker for a quote</p>
-                 </div>
+                <div className="flex flex-col p-3.5 bg-white/50 rounded-[18px] border border-white/75 space-y-1">
+                  <span className="text-xs font-semibold text-text-muted">Pricing</span>
+                  <p className="text-sm font-bold text-text-primary">Price varies by work</p>
+                  <p className="text-xs text-accent-main font-semibold">Contact worker for a quote</p>
+                </div>
 
-                 <div className="flex items-center justify-between p-3.5 bg-orange-50/50 rounded-xl border border-orange-100/60">
-                   <span className="text-[9px] font-black text-text-muted uppercase tracking-wider">EXPERIENCE</span>
-                   <span className="font-black text-text-primary uppercase text-xs">{worker.experience || 0} YEARS</span>
-                 </div>
+                <div className="flex items-center justify-between p-3.5 bg-white/50 rounded-[18px] border border-white/75">
+                  <span className="text-xs font-semibold text-text-muted">Experience</span>
+                  <span className="font-bold text-text-primary text-sm">
+                    {worker.experience || 0} Years
+                  </span>
+                </div>
 
-                 <div className="flex items-center justify-between p-3.5 bg-orange-50/50 rounded-xl border border-orange-100/60">
-                   <span className="text-[9px] font-black text-text-muted uppercase tracking-wider">JOBS COMPLETED</span>
-                   <span className="font-black text-text-primary uppercase text-xs">{worker.completedJobs || 0} DONE</span>
-                 </div>
+                <div className="flex items-center justify-between p-3.5 bg-white/50 rounded-[18px] border border-white/75">
+                  <span className="text-xs font-semibold text-text-muted">Jobs Completed</span>
+                  <span className="font-bold text-text-primary text-sm">
+                    {worker.completedJobs || 0} Done
+                  </span>
+                </div>
               </div>
 
-              <div className="pt-4 space-y-3">
-                <button
+              <div className="pt-2 space-y-3">
+                <PremiumButton
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  fullWidth
+                  icon={MessageSquare}
                   onClick={handleStartChat}
-                  className="w-full py-3 rounded-full bg-orange-50/80 text-accent-main border border-orange-200/80 font-black text-[10px] uppercase tracking-widest shadow-xs hover:bg-orange-100 transition-all cursor-pointer"
                 >
-                  <MessageSquare className="w-4 h-4 inline-block mr-2" /> CHAT FOR PRICING
-                </button>
+                  Chat for Pricing
+                </PremiumButton>
 
                 <PremiumButton
-                  variant="black"
+                  type="button"
+                  variant="gold"
                   size="lg"
                   fullWidth
                   onClick={() => setBookingModalOpen(true)}
                   disabled={!worker.isAvailable}
-                  className="py-4"
                 >
-                  {worker.isAvailable ? 'BOOK SERVICE' : 'BUSY'}
+                  {worker.isAvailable ? 'Book Service' : 'Busy'}
                 </PremiumButton>
               </div>
             </GlassCard>
-
           </div>
         </div>
       </main>
@@ -515,117 +550,133 @@ const WorkerProfilePage = () => {
         onClose={() => setBookingModalOpen(false)}
         title={`Book Service: ${worker.name}`}
       >
-        <form onSubmit={handleCreateBooking} className="space-y-6 pt-2">
-
+        <form onSubmit={handleCreateBooking} className="space-y-5 pt-1">
           {/* Booking Type Toggle */}
-          <div className="flex bg-orange-50/80 p-1.5 rounded-2xl border border-orange-100 mb-4">
-             <button
-               type="button"
-               onClick={() => setBookingType('small')}
-               className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                 bookingType === 'small' ? 'bg-accent-main text-white shadow-xs' : 'text-text-muted hover:text-text-primary'
-               }`}
-             >
-               <LayoutGrid className="w-4 h-4" /> Small Work
-             </button>
-             <button
-               type="button"
-               onClick={() => setBookingType('large')}
-               className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                 bookingType === 'large' ? 'bg-accent-main text-white shadow-xs' : 'text-text-muted hover:text-text-primary'
-               }`}
-             >
-               <Maximize2 className="w-4 h-4" /> Large Work
-             </button>
+          <div className="flex bg-white/50 p-1.5 rounded-full border border-white/80">
+            <button
+              type="button"
+              onClick={() => setBookingType('small')}
+              className={`flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-full text-xs font-semibold transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
+                bookingType === 'small'
+                  ? 'bg-accent-main text-white shadow-xs'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4" /> Small Work
+            </button>
+            <button
+              type="button"
+              onClick={() => setBookingType('large')}
+              className={`flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-full text-xs font-semibold transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
+                bookingType === 'large'
+                  ? 'bg-accent-main text-white shadow-xs'
+                  : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <Maximize2 className="w-4 h-4" /> Large Work
+            </button>
           </div>
 
-          <div className="bg-white/60 p-5 rounded-2xl border border-white/60 space-y-4">
-
-            {/* Small Work View */}
+          <div className="bg-white/45 p-4 sm:p-5 rounded-[22px] border border-white/75 space-y-4">
             {bookingType === 'small' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">WORK DATE</label>
-                    <div className="relative group cursor-pointer" onClick={(e) => {
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-accent-main block">Work Date</label>
+                  <div
+                    className="relative cursor-pointer"
+                    onClick={(e) => {
                       const input = e.currentTarget.querySelector('input');
-                      if (input) input.showPicker();
-                    }}>
+                      if (input?.showPicker) input.showPicker();
+                    }}
+                  >
+                    <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-accent-main z-10 pointer-events-none" />
+                    <input
+                      type="date"
+                      min={today}
+                      value={bookingDate}
+                      onChange={(e) => setBookingDate(e.target.value)}
+                      className="w-full min-h-[46px] px-3.5 py-2.5 pl-10 text-sm font-medium"
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-accent-main block">Start Time</label>
+                  <div
+                    className="relative cursor-pointer"
+                    onClick={(e) => {
+                      const input = e.currentTarget.querySelector('input');
+                      if (input?.showPicker) input.showPicker();
+                    }}
+                  >
+                    <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-accent-main z-10 pointer-events-none" />
+                    <input
+                      type="time"
+                      value={bookingTime}
+                      onChange={(e) => setBookingTime(e.target.value)}
+                      className="w-full min-h-[46px] px-3.5 py-2.5 pl-10 text-sm font-medium"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-accent-main block">Start Date</label>
+                    <div
+                      className="relative cursor-pointer"
+                      onClick={(e) => {
+                        const input = e.currentTarget.querySelector('input');
+                        if (input?.showPicker) input.showPicker();
+                      }}
+                    >
                       <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-accent-main z-10 pointer-events-none" />
                       <input
                         type="date"
                         min={today}
                         value={bookingDate}
                         onChange={(e) => setBookingDate(e.target.value)}
-                        className="w-full bg-white border border-gray-200 rounded-xl p-3 pl-10 text-xs font-black text-text-primary focus:outline-none focus:border-accent-main relative"
+                        className="w-full min-h-[46px] px-3.5 py-2.5 pl-10 text-sm font-medium"
                         required
                       />
                     </div>
-                </div>
-                <div className="space-y-2">
-                    <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">START TIME</label>
-                    <div className="relative group cursor-pointer" onClick={(e) => {
-                      const input = e.currentTarget.querySelector('input');
-                      if (input) input.showPicker();
-                    }}>
-                      <Clock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-accent-main z-10 pointer-events-none" />
-                      <input
-                        type="time"
-                        value={bookingTime}
-                        onChange={(e) => setBookingTime(e.target.value)}
-                        className="w-full bg-white border border-gray-200 rounded-xl p-3 pl-10 text-xs font-black text-text-primary focus:outline-none focus:border-accent-main relative"
-                        required
-                      />
-                    </div>
-                </div>
-              </div>
-            ) : (
-              /* Large Work View */
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                      <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">START DATE</label>
-                      <div className="relative group cursor-pointer" onClick={(e) => {
-                        const input = e.currentTarget.querySelector('input');
-                        if (input) input.showPicker();
-                      }}>
-                        <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-accent-main z-10 pointer-events-none" />
-                        <input
-                          type="date"
-                          min={today}
-                          value={bookingDate}
-                          onChange={(e) => setBookingDate(e.target.value)}
-                          className="w-full bg-white border border-gray-200 rounded-xl p-3 pl-10 text-xs font-black text-text-primary focus:outline-none focus:border-accent-main relative"
-                          required
-                        />
-                      </div>
                   </div>
-                  <div className="space-y-2">
-                      <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">END DATE</label>
-                      <div className="relative group cursor-pointer" onClick={(e) => {
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-accent-main block">End Date</label>
+                    <div
+                      className="relative cursor-pointer"
+                      onClick={(e) => {
                         const input = e.currentTarget.querySelector('input');
-                        if (input) input.showPicker();
-                      }}>
-                        <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-accent-main z-10 pointer-events-none" />
-                        <input
-                          type="date"
-                          min={bookingDate || today}
-                          value={endDate}
-                          onChange={(e) => setEndDate(e.target.value)}
-                          className="w-full bg-white border border-gray-200 rounded-xl p-3 pl-10 text-xs font-black text-text-primary focus:outline-none focus:border-accent-main relative"
-                          required
-                        />
-                      </div>
+                        if (input?.showPicker) input.showPicker();
+                      }}
+                    >
+                      <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-accent-main z-10 pointer-events-none" />
+                      <input
+                        type="date"
+                        min={bookingDate || today}
+                        value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                        className="w-full min-h-[46px] px-3.5 py-2.5 pl-10 text-sm font-medium"
+                        required
+                      />
+                    </div>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">DAILY AVAILABILITY</label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-semibold text-accent-main block">
+                    Daily Availability
+                  </label>
+                  <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={() => setWorkingHours('full-day')}
-                      className={`py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
-                        workingHours === 'full-day' ? 'bg-orange-100 border-accent-main text-accent-main' : 'bg-white border-gray-200 text-text-muted'
+                      className={`min-h-[44px] py-2.5 rounded-full text-xs font-semibold border transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
+                        workingHours === 'full-day'
+                          ? 'bg-accent-main text-white border-accent-main'
+                          : 'bg-white/60 border-white/80 text-text-secondary'
                       }`}
                     >
                       Full Day
@@ -633,8 +684,10 @@ const WorkerProfilePage = () => {
                     <button
                       type="button"
                       onClick={() => setWorkingHours('custom')}
-                      className={`py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
-                        workingHours === 'custom' ? 'bg-orange-100 border-accent-main text-accent-main' : 'bg-white border-gray-200 text-text-muted'
+                      className={`min-h-[44px] py-2.5 rounded-full text-xs font-semibold border transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
+                        workingHours === 'custom'
+                          ? 'bg-accent-main text-white border-accent-main'
+                          : 'bg-white/60 border-white/80 text-text-secondary'
                       }`}
                     >
                       Custom Time
@@ -646,7 +699,7 @@ const WorkerProfilePage = () => {
                       placeholder="e.g. 9 AM - 1 PM"
                       value={customHours}
                       onChange={(e) => setCustomHours(e.target.value)}
-                      className="w-full bg-white border border-gray-200 rounded-xl p-3 text-xs font-black text-text-primary focus:outline-none focus:border-accent-main mt-2 uppercase tracking-widest"
+                      className="w-full min-h-[46px] px-4 py-2.5 text-sm font-medium mt-2"
                       required={workingHours === 'custom'}
                     />
                   )}
@@ -654,52 +707,52 @@ const WorkerProfilePage = () => {
               </div>
             )}
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">JOB DESCRIPTION</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-accent-main block">Job Description</label>
               <textarea
                 rows={3}
                 value={workDescription}
                 onChange={(e) => setWorkDescription(e.target.value)}
                 placeholder="Explain the work details here..."
-                className="w-full bg-white border border-gray-200 rounded-2xl p-4 text-xs font-bold focus:outline-none focus:border-accent-main text-text-primary"
+                className="w-full p-3.5 text-sm font-medium resize-none"
                 required
               />
             </div>
 
-            <div className="space-y-3 pt-3 border-t border-gray-100">
-              <label className="text-[10px] font-black text-text-primary uppercase tracking-widest block ml-1">ADDRESS</label>
+            <div className="space-y-3 pt-2 border-t border-white/60">
+              <label className="text-xs font-bold text-text-primary block">Address</label>
               <div className="grid grid-cols-1 gap-3">
                 <input
                   type="text"
                   placeholder="Street and Area"
                   value={serviceAddress.street}
-                  onChange={(e) => setServiceAddress({...serviceAddress, street: e.target.value})}
-                  className="w-full bg-white border border-gray-200 rounded-xl p-3 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                  onChange={(e) => setServiceAddress({ ...serviceAddress, street: e.target.value })}
+                  className="w-full min-h-[46px] px-4 py-2.5 text-sm font-medium"
                   required
                 />
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
                     type="text"
                     placeholder="City"
                     value={serviceAddress.city}
-                    onChange={(e) => setServiceAddress({...serviceAddress, city: e.target.value})}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-3 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                    onChange={(e) => setServiceAddress({ ...serviceAddress, city: e.target.value })}
+                    className="w-full min-h-[46px] px-4 py-2.5 text-sm font-medium"
                     required
                   />
                   <input
                     type="text"
                     placeholder="State"
                     value={serviceAddress.state}
-                    onChange={(e) => setServiceAddress({...serviceAddress, state: e.target.value})}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-3 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                    onChange={(e) => setServiceAddress({ ...serviceAddress, state: e.target.value })}
+                    className="w-full min-h-[46px] px-4 py-2.5 text-sm font-medium"
                     required
                   />
                   <input
                     type="text"
                     placeholder="Pin Code"
                     value={serviceAddress.zip}
-                    onChange={(e) => setServiceAddress({...serviceAddress, zip: e.target.value})}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-3 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                    onChange={(e) => setServiceAddress({ ...serviceAddress, zip: e.target.value })}
+                    className="w-full min-h-[46px] px-4 py-2.5 text-sm font-medium sm:col-span-2"
                     required
                   />
                 </div>
@@ -707,11 +760,43 @@ const WorkerProfilePage = () => {
             </div>
           </div>
 
-          <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={bookingLoading} className="py-4 text-sm font-black uppercase tracking-wider">
+          <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={bookingLoading}>
             Confirm {bookingType === 'large' ? 'Project' : 'Booking'}
           </PremiumButton>
         </form>
       </Modal>
+
+      {/* Review Modal */}
+      {reviewModalOpen && (
+        <Modal
+          isOpen={reviewModalOpen}
+          onClose={() => setReviewModalOpen(false)}
+          title={`Review ${worker.name}`}
+        >
+          <form onSubmit={handleSubmitReview} className="space-y-5 pt-1">
+            <div className="bg-white/50 p-5 rounded-[20px] border border-white/75 flex flex-col items-center gap-3">
+              <label className="text-xs font-semibold text-accent-main">Rate your experience</label>
+              <RatingStars
+                rating={newRating}
+                interactive={true}
+                onChange={(stars) => setNewRating(stars)}
+                size="lg"
+              />
+            </div>
+            <textarea
+              rows={4}
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              placeholder="Tell us about your experience..."
+              className="w-full p-4 text-sm font-medium resize-none"
+              required
+            />
+            <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={reviewLoading}>
+              Submit Review
+            </PremiumButton>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 };

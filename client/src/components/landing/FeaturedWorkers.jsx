@@ -82,20 +82,20 @@ const FeaturedWorkers = () => {
   }, []);
 
   return (
-    <section className="py-16 sm:py-20 bg-white border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <section className="py-12 sm:py-16">
+      <div className="container-responsive">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 border border-orange-200/80 text-orange-700 text-xs font-bold mb-2 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-orange-600" /> AI Recommended
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/60 border border-white/85 text-accent-main text-xs font-semibold mb-2.5 shadow-xs">
+              <Sparkles className="w-3.5 h-3.5" /> Recommended
             </div>
-            <h2 className="text-2xl sm:text-4xl font-sora font-bold text-slate-900 uppercase tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-bold text-text-primary tracking-tight">
               Featured Local Professionals
             </h2>
           </div>
           <Link
             to="/search"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:underline uppercase tracking-wider"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full bg-white/55 border border-white/80 text-xs font-semibold text-accent-main hover:bg-white/80 transition-colors"
           >
             Explore All Workers <ArrowRight className="w-3.5 h-3.5" />
           </Link>

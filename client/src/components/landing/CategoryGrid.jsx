@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   Zap, Droplets, Hammer, Paintbrush, Snowflake, Wrench,
   Car, GraduationCap, Sparkles, Camera, Flower2, Flame,
-  Smartphone, Monitor, Bug, ArrowRight, Shield,
+  Smartphone, Monitor, Bug, Shield,
 } from 'lucide-react';
+import GlassCard from '../common/GlassCard';
+import { SkeletonCard } from '../common/Skeleton';
 import API from '../../services/api';
 
 const iconMap = {
@@ -30,9 +32,9 @@ const CategoryGrid = () => {
     try {
       const [settingsRes, catsRes] = await Promise.all([
         API.get('/site/settings'),
-        API.get('/categories')
+        API.get('/categories'),
       ]);
-      if (settingsRes.success && settingsRes.data) setSettings(prev => ({ ...prev, ...settingsRes.data }));
+      if (settingsRes.success && settingsRes.data) setSettings((prev) => ({ ...prev, ...settingsRes.data }));
       if (catsRes.success && catsRes.data) setCategories(catsRes.data.slice(0, 12));
     } catch (err) {
       console.error(err);
@@ -41,39 +43,49 @@ const CategoryGrid = () => {
     }
   };
 
-  if (loading && categories.length === 0) {
-    return (
-      <div className="py-20 flex justify-center">
-         <div className="animate-spin rounded-full h-8 w-8 border-2 border-orange-600 border-t-transparent" />
-      </div>
-    );
-  }
-
   return (
-    <section className="py-16 sm:py-20 bg-[#F8FAFC] border-b border-slate-200/80">
+    <section className="py-12 sm:py-16">
       <div className="container-responsive">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="text-xs font-bold text-orange-600 uppercase tracking-widest mb-2 block">Categories</span>
-          <h2 className="text-2xl sm:text-4xl font-sora font-bold text-slate-900 tracking-tight uppercase">{settings.categorySectionTitle}</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-2 font-medium uppercase tracking-wider">{settings.categorySectionSubtitle}</p>
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/55 border border-white/80 text-xs font-semibold text-accent-main mb-3">
+            Categories
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-bold text-text-primary tracking-tight">
+            {settings.categorySectionTitle}
+          </h2>
+          <p className="text-sm text-text-secondary mt-2 font-medium">
+            {settings.categorySectionSubtitle}
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-          {categories.map((cat) => {
-            const Icon = iconMap[cat.icon] || Wrench;
-            return (
-              <Link key={cat._id} to={`/search?category=${cat.slug || cat._id}`} className="group block h-full">
-                <div className="bg-white h-full p-5 sm:p-6 rounded-2xl border border-slate-200/80 hover:border-slate-300 transition-all duration-200 flex flex-col items-center text-center shadow-xs hover:shadow-md">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-orange-50 border border-orange-100 text-orange-600 flex items-center justify-center mb-4 group-hover:scale-105 group-hover:bg-orange-600 group-hover:text-white transition-all duration-200 shadow-xs">
-                    <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
-                  </div>
-                  <h3 className="font-sora font-bold text-sm sm:text-base text-slate-900 mb-1 group-hover:text-orange-600 transition-colors uppercase tracking-tight">{cat.name}</h3>
-                  <p className="text-[11px] text-slate-500 leading-relaxed font-medium line-clamp-2 uppercase tracking-wide">{cat.description || 'Verified local workers ready to help.'}</p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        {loading && categories.length === 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {[1, 2, 3, 4].map((i) => (
+              <SkeletonCard key={i} />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {categories.map((cat) => {
+              const Icon = iconMap[cat.icon] || Wrench;
+              return (
+                <Link key={cat._id} to={`/search?category=${cat.slug || cat._id}`} className="group block h-full">
+                  <GlassCard className="h-full p-5 sm:p-6 flex flex-col items-center text-center">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/65 border border-white/85 text-accent-main flex items-center justify-center mb-4 group-hover:bg-accent-main group-hover:text-white transition-colors shadow-xs">
+                      <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
+                    </div>
+                    <h3 className="font-bold text-sm sm:text-base text-text-primary mb-1 group-hover:text-accent-main transition-colors">
+                      {cat.name}
+                    </h3>
+                    <p className="text-xs text-text-secondary leading-relaxed font-medium line-clamp-2">
+                      {cat.description || 'Verified local workers ready to help.'}
+                    </p>
+                  </GlassCard>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

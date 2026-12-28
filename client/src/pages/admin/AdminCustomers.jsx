@@ -1,10 +1,12 @@
 import { getImageUrl, handleImageError, DEFAULT_AVATAR } from '../../utils/imageUtils';
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import GlassCard from '../../components/common/GlassCard';
 import Badge from '../../components/common/Badge';
 import PremiumButton from '../../components/common/PremiumButton';
 import Modal from '../../components/common/Modal';
+import DataTable from '../../components/common/Table';
+import EmptyState from '../../components/common/EmptyState';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { useNotification } from '../../context/NotificationContext';
 import { ShieldAlert, Trash2, Eye, User, Mail, Phone, MapPin, Calendar, ShieldCheck, RefreshCw } from 'lucide-react';
 import API from '../../services/api';
@@ -48,7 +50,7 @@ const AdminCustomers = () => {
         showToast('Success', `Customer account ${isSuspended ? 'activated' : 'suspended'}.`, 'success');
         fetchCustomers();
         if (selectedCustomer && selectedCustomer._id === customerId) {
-            setViewModalOpen(false);
+          setViewModalOpen(false);
         }
       }
     } catch (err) {
@@ -65,7 +67,7 @@ const AdminCustomers = () => {
         showToast('Deleted', 'Customer account removed forever.', 'info');
         setCustomers((prev) => prev.filter((c) => c._id !== customerId));
         if (selectedCustomer && selectedCustomer._id === customerId) {
-            setViewModalOpen(false);
+          setViewModalOpen(false);
         }
       }
     } catch (err) {
@@ -78,89 +80,109 @@ const AdminCustomers = () => {
     setViewModalOpen(true);
   };
 
+  const columns = [
+    {
+      key: 'customer',
+      header: 'Customer',
+      render: (c) => (
+        <div className="flex items-center gap-3 min-w-0">
+          <img
+            src={getImageUrl(c.avatar, DEFAULT_AVATAR(c.name))}
+            onError={(e) => handleImageError(e, DEFAULT_AVATAR(c.name))}
+            alt={c.name}
+            className="w-11 h-11 rounded-2xl object-cover border border-white/85 shadow-xs shrink-0"
+          />
+          <div className="min-w-0 text-left">
+            <p className="font-bold text-text-primary truncate">{c.name}</p>
+            <p className="text-xs text-text-muted truncate">{c.email}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'phone',
+      header: 'Phone',
+      render: (c) => <span className="text-xs font-medium text-text-secondary">{c.phone || 'N/A'}</span>,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (c) => (
+        <Badge variant={c.isSuspended ? 'danger' : 'success'} size="xs">
+          {c.isSuspended ? 'Suspended' : 'Active'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (c) => (
+        <div className="flex items-center gap-2 flex-wrap justify-end tablet:justify-start">
+          <PremiumButton
+            type="button"
+            variant="outline"
+            size="xs"
+            icon={Eye}
+            onClick={() => openViewModal(c)}
+          >
+            View Info
+          </PremiumButton>
+
+          <PremiumButton
+            type="button"
+            variant={c.isSuspended ? 'gold' : 'danger'}
+            size="xs"
+            onClick={() => handleSuspendCustomer(c._id, c.isSuspended)}
+          >
+            {c.isSuspended ? 'Activate' : 'Suspend'}
+          </PremiumButton>
+
+          <button
+            type="button"
+            onClick={() => handleDeleteCustomer(c._id)}
+            aria-label="Delete customer account"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-red-50/85 text-[#B42318] border border-red-200 hover:bg-red-100 transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer"
+            title="Delete Account"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <DashboardLayout
       title="Manage Customers"
       subtitle="View and manage all registered users"
     >
       <div className="flex items-center justify-end mb-6">
-        <button
+        <PremiumButton
+          type="button"
+          variant="outline"
+          size="sm"
+          icon={RefreshCw}
           onClick={fetchCustomers}
-          className="p-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-[10px] font-black text-text-primary flex items-center gap-2 shrink-0 shadow-xs uppercase tracking-wider cursor-pointer"
+          className={loading ? '[&_svg]:animate-spin' : ''}
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-accent-main ${loading ? 'animate-spin' : ''}`} /> Refresh Data
-        </button>
+          Refresh Data
+        </PremiumButton>
       </div>
+
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" />
-        </div>
-      ) : customers.length > 0 ? (
-        <div className="space-y-4">
-          {customers.map((c) => (
-            <GlassCard key={c._id} hover={false} className="p-6 !bg-white/80 border border-white/60 shadow-xs group">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <img
-                    src={getImageUrl(c.avatar, DEFAULT_AVATAR(c.name))} onError={(e) => handleImageError(e, DEFAULT_AVATAR(c.name))}
-                    alt={c.name}
-                    className="w-16 h-16 sm:w-20 rounded-2xl object-cover border-2 border-accent-main shadow-xs"
-                  />
-                  <div className="min-w-0">
-                    <h4 className="font-sora font-black text-lg text-text-primary flex items-center gap-2 uppercase tracking-tight">
-                      {c.name}
-                      <Badge
-                        variant={c.isSuspended ? 'danger' : 'success'}
-                        size="xs"
-                        className="font-black uppercase"
-                      >
-                        {c.isSuspended ? 'Suspended' : 'Active'}
-                      </Badge>
-                    </h4>
-                    <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                      Email: {c.email} | Phone: {c.phone || 'N/A'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0 self-end lg:self-center flex-wrap">
-                  <button
-                    onClick={() => openViewModal(c)}
-                    className="px-5 py-2.5 rounded-xl bg-white border border-gray-200 text-[10px] font-black text-text-primary hover:bg-gray-100 transition-all flex items-center gap-2 uppercase tracking-wider shadow-xs cursor-pointer"
-                  >
-                    <Eye className="w-4 h-4 text-accent-main" /> View Info
-                  </button>
-
-                  <button
-                    onClick={() => handleSuspendCustomer(c._id, c.isSuspended)}
-                    className={`px-5 py-2.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                      c.isSuspended
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-red-50 text-red-600 border-red-200 hover:bg-red-100'
-                    }`}
-                  >
-                    {c.isSuspended ? 'Activate' : 'Suspend'}
-                  </button>
-
-                  <button
-                    onClick={() => handleDeleteCustomer(c._id)}
-                    className="p-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-all shadow-xs cursor-pointer"
-                    title="Delete Account"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </GlassCard>
-          ))}
-        </div>
+        <SkeletonList count={4} />
       ) : (
-        <div className="text-center py-20 bg-white/60 rounded-[2.5rem] border-2 border-dashed border-gray-200">
-           <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-orange-100">
-              <User className="w-8 h-8 text-accent-main" />
-           </div>
-           <p className="text-xs font-bold text-text-muted uppercase tracking-wider">NO CUSTOMERS FOUND IN THIS LIST.</p>
-        </div>
+        <DataTable
+          columns={columns}
+          data={customers}
+          emptyState={
+            <EmptyState
+              icon={User}
+              title="No customers found"
+              description="Registered customers will appear in this list."
+            />
+          }
+        />
       )}
 
       {/* View Customer Details Modal */}
@@ -170,95 +192,117 @@ const AdminCustomers = () => {
           onClose={() => setViewModalOpen(false)}
           title={`Customer Info: ${selectedCustomer.name}`}
         >
-          <div className="space-y-6 pt-2">
+          <div className="space-y-5 pt-1">
             <div className="flex flex-col items-center text-center">
-               <div className="relative mb-4">
-                 <img
-                   src={getImageUrl(selectedCustomer.avatar, DEFAULT_AVATAR(selectedCustomer.name))} onError={(e) => handleImageError(e, DEFAULT_AVATAR(selectedCustomer.name))}
-                   className="w-24 h-24 rounded-2xl border-2 border-accent-main shadow-xs object-cover"
-                 />
-               </div>
-               <h3 className="font-sora font-black text-2xl text-text-primary tracking-tight uppercase">{selectedCustomer.name}</h3>
-               <p className="text-[10px] font-black text-accent-main uppercase tracking-wider mt-1">{selectedCustomer.isSuspended ? 'ACCOUNT SUSPENDED' : 'ACCOUNT ACTIVE'}</p>
+              <img
+                src={getImageUrl(selectedCustomer.avatar, DEFAULT_AVATAR(selectedCustomer.name))}
+                onError={(e) => handleImageError(e, DEFAULT_AVATAR(selectedCustomer.name))}
+                alt={selectedCustomer.name}
+                className="w-24 h-24 rounded-[24px] border-2 border-white shadow-sm object-cover mb-3"
+              />
+              <h3 className="font-bold text-xl text-text-primary">{selectedCustomer.name}</h3>
+              <p className="text-xs font-semibold text-accent-main mt-1">
+                {selectedCustomer.isSuspended ? 'Account Suspended' : 'Account Active'}
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100/80 flex items-start gap-3 sm:col-span-2">
-                 <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center border border-orange-100/80 shrink-0"><Mail className="w-4 h-4 text-accent-main" /></div>
-                 <div className="min-w-0">
-                    <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-0.5">EMAIL</p>
-                    <p className="text-xs font-bold text-text-primary break-all">{selectedCustomer.email}</p>
-                 </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="p-4 bg-white/45 rounded-[18px] border border-white/75 flex items-start gap-3 sm:col-span-2">
+                <div className="w-9 h-9 rounded-xl bg-white/70 flex items-center justify-center border border-white/85 shrink-0">
+                  <Mail className="w-4 h-4 text-accent-main" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-accent-main">Email</p>
+                  <p className="text-sm font-bold text-text-primary break-all">{selectedCustomer.email}</p>
+                </div>
               </div>
 
-              <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100/80 flex items-start gap-3 sm:col-span-2">
-                 <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center border border-orange-100/80 shrink-0"><Phone className="w-4 h-4 text-accent-main" /></div>
-                 <div className="min-w-0">
-                    <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-0.5">PHONE</p>
-                    <p className="text-xs font-bold text-text-primary">{selectedCustomer.phone || 'N/A'}</p>
-                 </div>
+              <div className="p-4 bg-white/45 rounded-[18px] border border-white/75 flex items-start gap-3 sm:col-span-2">
+                <div className="w-9 h-9 rounded-xl bg-white/70 flex items-center justify-center border border-white/85 shrink-0">
+                  <Phone className="w-4 h-4 text-accent-main" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-accent-main">Phone</p>
+                  <p className="text-sm font-bold text-text-primary">{selectedCustomer.phone || 'N/A'}</p>
+                </div>
               </div>
 
-              <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100/80 flex items-start gap-3 sm:col-span-2">
-                 <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center border border-orange-100/80 shrink-0"><MapPin className="w-4 h-4 text-accent-main" /></div>
-                 <div className="min-w-0 flex-1">
-                    <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-0.5">ADDRESS</p>
-                    {selectedCustomer.address?.street || selectedCustomer.address?.city ? (
-                      <p className="text-xs font-bold text-text-primary leading-relaxed uppercase tracking-tight break-words">
-                        {[
-                          selectedCustomer.address?.street,
-                          selectedCustomer.address?.city,
-                          selectedCustomer.address?.state
-                        ].filter(Boolean).join(', ')}
-                        {selectedCustomer.address?.zip ? ` , PIN: ${selectedCustomer.address.zip}` : ''}
-                      </p>
-                    ) : (
-                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider italic">NO ADDRESS PROVIDED BY CUSTOMER</p>
-                    )}
-                 </div>
+              <div className="p-4 bg-white/45 rounded-[18px] border border-white/75 flex items-start gap-3 sm:col-span-2">
+                <div className="w-9 h-9 rounded-xl bg-white/70 flex items-center justify-center border border-white/85 shrink-0">
+                  <MapPin className="w-4 h-4 text-accent-main" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-accent-main">Address</p>
+                  {selectedCustomer.address?.street || selectedCustomer.address?.city ? (
+                    <p className="text-sm font-bold text-text-primary leading-relaxed break-words">
+                      {[
+                        selectedCustomer.address?.street,
+                        selectedCustomer.address?.city,
+                        selectedCustomer.address?.state,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                      {selectedCustomer.address?.zip ? `, PIN: ${selectedCustomer.address.zip}` : ''}
+                    </p>
+                  ) : (
+                    <p className="text-xs font-medium text-text-muted italic">
+                      No address provided by customer
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100 flex items-start gap-3">
-                 <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center border border-orange-100 shrink-0"><Calendar className="w-4 h-4 text-accent-main" /></div>
-                 <div className="min-w-0">
-                    <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-0.5">JOINED ON</p>
-                    <p className="text-xs font-bold text-text-primary">{new Date(selectedCustomer.createdAt).toLocaleDateString()}</p>
-                 </div>
+              <div className="p-4 bg-white/45 rounded-[18px] border border-white/75 flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-white/70 flex items-center justify-center border border-white/85 shrink-0">
+                  <Calendar className="w-4 h-4 text-accent-main" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-accent-main">Joined On</p>
+                  <p className="text-sm font-bold text-text-primary">
+                    {new Date(selectedCustomer.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
               </div>
 
-              <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100 flex items-start gap-3">
-                 <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center border border-orange-100 shrink-0"><ShieldCheck className="w-4 h-4 text-accent-main" /></div>
-                 <div className="min-w-0">
-                    <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-0.5">RECOVERY HINT</p>
-                    <p className="text-xs font-bold text-accent-main italic break-words">"{selectedCustomer.securityHint || 'None'}"</p>
-                 </div>
+              <div className="p-4 bg-white/45 rounded-[18px] border border-white/75 flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-white/70 flex items-center justify-center border border-white/85 shrink-0">
+                  <ShieldCheck className="w-4 h-4 text-accent-main" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-accent-main">Recovery Hint</p>
+                  <p className="text-sm font-bold text-accent-main italic break-words">
+                    &ldquo;{selectedCustomer.securityHint || 'None'}&rdquo;
+                  </p>
+                </div>
               </div>
             </div>
 
             {selectedCustomer.isSuspended && selectedCustomer.suspendReason && (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-2xl">
-                 <p className="text-[10px] font-black text-red-600 uppercase tracking-wider mb-1 flex items-center gap-1.5"><ShieldAlert className="w-4 h-4" /> REASON FOR SUSPENSION</p>
-                 <p className="text-xs text-text-primary italic leading-relaxed font-bold">"{selectedCustomer.suspendReason}"</p>
+              <div className="p-4 bg-red-50/90 border border-red-200 rounded-[18px]">
+                <p className="text-xs font-bold text-[#B42318] mb-1 flex items-center gap-1.5">
+                  <ShieldAlert className="w-4 h-4" /> Reason for Suspension
+                </p>
+                <p className="text-sm text-text-primary italic font-semibold">
+                  &ldquo;{selectedCustomer.suspendReason}&rdquo;
+                </p>
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-gray-100">
-               <PremiumButton
-                 variant={selectedCustomer.isSuspended ? 'gold' : 'outline'}
-                 fullWidth
-                 className="py-3.5 text-xs font-black"
-                 onClick={() => handleSuspendCustomer(selectedCustomer._id, selectedCustomer.isSuspended)}
-               >
-                 {selectedCustomer.isSuspended ? 'ACTIVATE ACCOUNT' : 'SUSPEND ACCOUNT'}
-               </PremiumButton>
-               <PremiumButton
-                 variant="danger"
-                 fullWidth
-                 className="py-3.5 text-xs font-black"
-                 onClick={() => handleDeleteCustomer(selectedCustomer._id)}
-               >
-                 DELETE ACCOUNT
-               </PremiumButton>
+            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/60">
+              <PremiumButton
+                variant={selectedCustomer.isSuspended ? 'gold' : 'outline'}
+                fullWidth
+                onClick={() => handleSuspendCustomer(selectedCustomer._id, selectedCustomer.isSuspended)}
+              >
+                {selectedCustomer.isSuspended ? 'Activate Account' : 'Suspend Account'}
+              </PremiumButton>
+              <PremiumButton
+                variant="danger"
+                fullWidth
+                onClick={() => handleDeleteCustomer(selectedCustomer._id)}
+              >
+                Delete Account
+              </PremiumButton>
             </div>
           </div>
         </Modal>

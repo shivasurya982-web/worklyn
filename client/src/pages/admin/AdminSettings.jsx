@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import GlassCard from '../../components/common/GlassCard';
 import PremiumButton from '../../components/common/PremiumButton';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useNotification } from '../../context/NotificationContext';
 import {
   Save,
@@ -100,16 +101,14 @@ const AdminSettings = () => {
   return (
     <DashboardLayout
       title="Website Settings"
-      subtitle="Change website text, contact info, and fees"
+      subtitle="Change website text, contact info, and banner"
     >
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" />
-        </div>
+        <LoadingSpinner message="Loading settings..." />
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-8 max-w-5xl">
+        <form onSubmit={handleSubmit} className="space-y-6 max-w-5xl">
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 border-b border-gray-100 custom-scrollbar">
+          <div className="flex items-center gap-2 flex-wrap pb-3 border-b border-white/60">
             {[
               { id: 'hero', label: 'Homepage Text', icon: Sparkles },
               { id: 'contact', label: 'Contact & Footer', icon: Phone },
@@ -118,10 +117,10 @@ const AdminSettings = () => {
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
-                className={`px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
+                className={`min-h-[44px] px-5 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-transform duration-[120ms] active:scale-[0.97] shrink-0 cursor-pointer border ${
                   activeTab === id
-                    ? 'bg-accent-main text-white shadow-xs'
-                    : 'bg-white text-text-muted hover:text-text-primary border border-gray-200'
+                    ? 'bg-accent-main text-white border-accent-main shadow-xs'
+                    : 'bg-white/60 text-text-secondary border-white/85 hover:bg-white/85 hover:text-text-primary'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -132,61 +131,66 @@ const AdminSettings = () => {
 
           {/* TAB 1: HERO & BANNER */}
           {activeTab === 'hero' && (
-            <GlassCard goldBorder className="!bg-white/80 p-6 sm:p-8 rounded-[2.5rem] space-y-8 animate-fade-in border border-white/60 shadow-xs">
-              <h3 className="font-sora font-black text-lg text-text-primary flex items-center gap-3 border-b border-gray-100 pb-4 uppercase tracking-tight">
-                <Sparkles className="w-6 h-6 text-accent-main" /> Homepage Header
+            <GlassCard goldBorder hover={false} className="p-6 sm:p-8 space-y-6 animate-fade-in">
+              <h3 className="font-bold text-lg text-text-primary flex items-center gap-2.5 border-b border-white/60 pb-4">
+                <Sparkles className="w-5 h-5 text-accent-main" /> Homepage Header
               </h3>
 
-              <div className="grid grid-cols-1 gap-6">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">TOP SMALL TEXT</label>
+              <div className="grid grid-cols-1 gap-5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-accent-main block">Top Small Text</label>
                   <input
                     type="text"
                     name="announcementText"
                     value={formData.announcementText}
                     onChange={handleChange}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-3.5 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                    className="w-full min-h-[46px] px-4 py-3 text-sm font-medium"
                     required
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">MAIN BIG TITLE</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-accent-main block">Main Big Title</label>
                   <input
                     type="text"
                     name="heroTitle"
                     value={formData.heroTitle}
                     onChange={handleChange}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-3.5 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                    className="w-full min-h-[46px] px-4 py-3 text-sm font-medium"
                     required
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">SUBTITLE TEXT</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-accent-main block">Subtitle Text</label>
                   <textarea
                     rows={3}
                     name="heroSubtitle"
                     value={formData.heroSubtitle}
                     onChange={handleChange}
-                    className="w-full bg-white border border-gray-200 rounded-2xl p-4 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                    className="w-full p-4 text-sm font-medium resize-none"
                     required
                   />
                 </div>
               </div>
 
               {/* Banner Image Upload */}
-              <div className="pt-6 border-t border-gray-100">
-                <label className="text-[10px] font-black text-text-primary uppercase tracking-widest block mb-4 ml-1">
-                  MAIN IMAGE (HERO BANNER)
+              <div className="pt-5 border-t border-white/60">
+                <label className="text-xs font-bold text-text-primary block mb-3">
+                  Main Image (Hero Banner)
                 </label>
                 {formData.heroBannerImage && (
-                  <div className="mb-4 relative rounded-2xl overflow-hidden max-h-48 border border-gray-200 bg-white p-2">
-                    <img src={getImageUrl(formData.heroBannerImage)} alt="Banner" className="w-full h-44 object-cover rounded-xl" />
+                  <div className="mb-4 relative rounded-[22px] overflow-hidden max-h-52 border border-white/85 bg-white/50 p-2">
+                    <img
+                      src={getImageUrl(formData.heroBannerImage)}
+                      alt="Banner"
+                      className="w-full h-44 object-cover rounded-2xl"
+                    />
                     <button
                       type="button"
                       onClick={() => setFormData((prev) => ({ ...prev, heroBannerImage: '' }))}
-                      className="absolute top-4 right-4 p-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all"
+                      aria-label="Remove banner image"
+                      className="absolute top-4 right-4 min-w-[44px] min-h-[44px] flex items-center justify-center bg-[#B42318] text-white rounded-full hover:bg-red-800 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -201,9 +205,16 @@ const AdminSettings = () => {
                     disabled={uploadingBanner}
                     className="hidden"
                   />
-                  <label htmlFor="banner-upload" className="cursor-pointer inline-flex items-center gap-2 px-6 py-3 bg-orange-50 text-accent-main rounded-xl text-[10px] font-black border border-orange-100 hover:bg-orange-100 transition-all uppercase tracking-wider shadow-xs">
-                    {uploadingBanner ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                    {uploadingBanner ? 'UPLOADING...' : 'UPLOAD NEW IMAGE'}
+                  <label
+                    htmlFor="banner-upload"
+                    className="cursor-pointer inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 bg-white/65 text-accent-main rounded-full text-xs font-semibold border border-white/85 hover:bg-white/90 transition-colors shadow-xs"
+                  >
+                    {uploadingBanner ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Upload className="w-4 h-4" />
+                    )}
+                    {uploadingBanner ? 'Uploading...' : 'Upload New Image'}
                   </label>
                 </div>
               </div>
@@ -212,52 +223,54 @@ const AdminSettings = () => {
 
           {/* TAB 2: CONTACT & FOOTER */}
           {activeTab === 'contact' && (
-            <GlassCard className="!bg-white/80 p-6 sm:p-8 rounded-[2.5rem] space-y-6 animate-fade-in border border-white/60 shadow-xs">
-              <h3 className="font-sora font-black text-lg text-text-primary flex items-center gap-3 border-b border-gray-100 pb-4 uppercase tracking-tight">
-                <Phone className="w-6 h-6 text-accent-main" /> Contact Info & Footer
+            <GlassCard hover={false} className="p-6 sm:p-8 space-y-6 animate-fade-in">
+              <h3 className="font-bold text-lg text-text-primary flex items-center gap-2.5 border-b border-white/60 pb-4">
+                <Phone className="w-5 h-5 text-accent-main" /> Contact Info &amp; Footer
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">SUPPORT PHONE</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-accent-main block">Support Phone</label>
                   <input
                     type="text"
                     name="contactPhone"
                     value={formData.contactPhone}
                     onChange={handleChange}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-3.5 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                    className="w-full min-h-[46px] px-4 py-3 text-sm font-medium"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">SUPPORT EMAIL</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-accent-main block">Support Email</label>
                   <input
                     type="email"
                     name="contactEmail"
                     value={formData.contactEmail}
                     onChange={handleChange}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-3.5 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                    className="w-full min-h-[46px] px-4 py-3 text-sm font-medium"
                   />
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">FOOTER COPYRIGHT TEXT</label>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-accent-main block">
+                  Footer Copyright Text
+                </label>
                 <input
                   type="text"
                   name="footerCopyrightText"
                   value={formData.footerCopyrightText}
                   onChange={handleChange}
-                  className="w-full bg-white border border-gray-200 rounded-xl p-3.5 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main"
+                  className="w-full min-h-[46px] px-4 py-3 text-sm font-medium"
                 />
               </div>
             </GlassCard>
           )}
 
           {/* Save Button */}
-          <div className="flex justify-end pt-4">
-            <PremiumButton type="submit" variant="gold" size="lg" icon={Save} loading={saving} className="px-12 py-4 text-sm font-black">
-              SAVE ALL SETTINGS
+          <div className="flex justify-end pt-2">
+            <PremiumButton type="submit" variant="gold" size="lg" icon={Save} loading={saving}>
+              Save All Settings
             </PremiumButton>
           </div>
         </form>

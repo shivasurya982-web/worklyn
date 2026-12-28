@@ -55,43 +55,45 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] flex flex-col items-center justify-center p-4 sm:p-6 pt-20 relative overflow-hidden">
+    <div className="min-h-screen min-h-dvh bg-transparent flex flex-col items-center justify-center p-4 sm:p-6 pt-20 pb-10 relative overflow-x-clip">
       {/* Home Button */}
       <Link
         to="/"
-        className="fixed top-4 left-4 sm:left-6 z-20 flex items-center gap-2 px-4 py-2 bg-white rounded-xl border border-slate-200 shadow-xs hover:bg-slate-50 transition-all text-slate-800 text-xs font-bold uppercase tracking-wider"
+        className="fixed top-[max(1rem,env(safe-area-inset-top,0px))] left-4 sm:left-6 z-20 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 wl-glass !rounded-full text-text-primary text-xs font-semibold hover:bg-white/75 transition-transform duration-[120ms] active:scale-[0.97]"
       >
-        <Home className="w-4 h-4 text-orange-600" />
+        <Home className="w-4 h-4 text-accent-main" />
         <span>Home</span>
       </Link>
 
-      <div className="max-w-md w-full relative z-10 my-auto">
+      <div className="max-w-md w-full relative z-10 my-auto animate-fade-in">
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex items-center gap-2 mb-2">
             <img src="/logo.png" alt="Worklyn Logo" className="h-10 w-auto object-contain mx-auto" />
           </Link>
-          <p className="text-xs text-orange-600 font-bold uppercase tracking-widest">Login to your account</p>
+          <p className="text-xs text-accent-main font-semibold">Login to your account</p>
         </div>
 
-        <GlassCard className="bg-white p-6 sm:p-8 rounded-2xl shadow-md border-slate-200 relative">
+        <GlassCard hover={false} className="p-6 sm:p-8">
           {/* Role Switcher */}
-          <div className="flex bg-slate-100 p-1 rounded-xl mb-6 border border-slate-200">
+          <div className="flex bg-white/50 p-1.5 rounded-full mb-6 border border-white/80">
             <button
+              type="button"
               onClick={() => setRole('customer')}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              className={`flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-full text-xs font-semibold transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
                 role === 'customer'
-                  ? 'bg-orange-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-accent-main text-white shadow-orange'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <User className="w-4 h-4" /> Customer
             </button>
             <button
+              type="button"
               onClick={() => setRole('worker')}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              className={`flex-1 min-h-[44px] flex items-center justify-center gap-2 py-2.5 rounded-full text-xs font-semibold transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
                 role === 'worker'
-                  ? 'bg-orange-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-accent-main text-white shadow-orange'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <Briefcase className="w-4 h-4" /> Worker
@@ -99,7 +101,7 @@ const Login = () => {
           </div>
 
           {error && (
-            <div className="mb-6 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-bold text-center uppercase tracking-wider">
+            <div className="mb-6 p-3.5 rounded-2xl bg-red-50/90 border border-red-200 text-xs text-[#B42318] font-semibold text-center">
               {error}
             </div>
           )}
@@ -124,28 +126,26 @@ const Login = () => {
               required
             />
 
-            <div className="flex justify-end pr-1">
+            <div className="flex justify-end">
               <Link
                 to="/forgot-password"
-                className="text-xs font-bold text-orange-600 hover:underline uppercase tracking-wider"
+                className="inline-flex items-center min-h-[44px] px-2 text-xs font-semibold text-accent-main hover:underline"
               >
                 Forgot Password?
               </Link>
             </div>
 
-            <div className="pt-2">
-              <PremiumButton type="submit" variant="gold" fullWidth loading={loading} size="lg" icon={LogIn}>
-                Login
-              </PremiumButton>
-            </div>
+            <PremiumButton type="submit" variant="gold" fullWidth loading={loading} size="lg" icon={LogIn}>
+              Login
+            </PremiumButton>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center">
-            <p className="text-xs text-slate-500 font-medium">
+          <div className="mt-6 pt-5 border-t border-white/60 text-center">
+            <p className="text-xs text-text-secondary font-medium">
               New here?{' '}
               <Link
                 to={role === 'customer' ? '/register/customer' : '/register/worker'}
-                className="text-orange-600 hover:underline font-bold"
+                className="text-accent-main hover:underline font-bold"
               >
                 Create an account
               </Link>

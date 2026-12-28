@@ -4,84 +4,106 @@ export default {
   theme: {
     extend: {
       screens: {
-        'xs': '400px',
+        xs: '360px',
+        tablet: '600px',
+        desktop: '1024px',
       },
       colors: {
         background: {
-          primary: '#F8FAFC',   // Base Slate 50
-          secondary: '#FFFFFF', // Pure White Surface
-          deep: '#F1F5F9',      // Section Slate 100
-          dark: '#0F172A',      // Dark Slate 900
-          card: '#FFFFFF',
-          cardSecondary: '#F8FAFC',
-          widget: '#FFF7ED',
+          primary: '#FBE3D8',
+          secondary: 'rgba(255, 255, 255, 0.48)',
+          deep: '#F7D4C5',
+          dark: '#2A1517',
+          card: 'rgba(255, 255, 255, 0.48)',
+          cardSecondary: 'rgba(255, 255, 255, 0.62)',
+          widget: 'rgba(255, 255, 255, 0.56)',
         },
         accent: {
-          main: '#F97316',      // Primary Orange 500
-          primary: '#F97316',
-          hover: '#EA580C',     // Orange 600
-          brand: '#F97316',
-          light: '#FFF7ED',     // Orange 50
-          soft: '#FFEDD5',      // Orange 100
-          secondary: '#F97316', // Orange 500
-          gold: '#F97316',
-          orange: '#F97316',
-          blue: '#F97316',
-          indigo: '#F97316',
-          black: '#0F172A',     // Slate 900
-          charcoal: '#1E293B',  // Slate 800
-          charcoalLight: '#334155',
-          red: '#EF4444',
-          green: '#10B981',
-          amber: '#F59E0B',
+          main: '#C93A1D',
+          primary: '#C93A1D',
+          hover: '#AE3017',
+          brand: '#C93A1D',
+          light: 'rgba(255, 255, 255, 0.56)',
+          soft: 'rgba(201, 58, 29, 0.12)',
+          secondary: '#FF8A3D',
+          gold: '#C93A1D',
+          orange: '#C93A1D',
+          blue: '#C93A1D',
+          indigo: '#C93A1D',
+          coral: '#F0533F',
+          amberGlow: '#FFC247',
+          roseGlow: '#E8689A',
+          black: '#2A1517',
+          charcoal: '#4A2521',
+          charcoalLight: '#6B3E39',
+          red: '#C93A1D',
+          green: '#147A4B',
+          amber: '#9C5700',
         },
         text: {
-          primary: '#0F172A',   // Slate 900
-          secondary: '#334155', // Slate 700
-          muted: '#64748B',     // Slate 500
-          disabled: '#94A3B8',  // Slate 400
+          primary: '#2A1517',
+          secondary: '#4A2521',
+          muted: '#6E453F',
+          disabled: '#9C7A74',
         },
         border: {
-          primary: '#E2E8F0',   // Slate 200
-          subtle: '#F1F5F9',    // Slate 100
-          active: '#F97316',    // Orange 500
-          glass: '#E2E8F0',
-          orange: '#FFEDD5',
-        }
+          primary: 'rgba(255, 255, 255, 0.75)',
+          subtle: 'rgba(255, 255, 255, 0.55)',
+          active: '#C93A1D',
+          glass: 'rgba(255, 255, 255, 0.75)',
+          orange: 'rgba(201, 58, 29, 0.22)',
+        },
       },
       fontFamily: {
-        sora: ['Sora', 'sans-serif'],
-        outfit: ['Outfit', 'sans-serif'],
-        jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"Inter"', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        sora: ['-apple-system', 'BlinkMacSystemFont', '"Inter"', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        outfit: ['-apple-system', 'BlinkMacSystemFont', '"Inter"', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        jakarta: ['-apple-system', 'BlinkMacSystemFont', '"Inter"', '"Segoe UI"', 'Roboto', 'sans-serif'],
       },
       borderRadius: {
-        'xl': '12px',
-        '2xl': '16px',
-        '3xl': '24px',
-        '4xl': '32px',
+        card: '28px',
+        '3xl': '28px',
+        '4xl': '28px',
+        pill: '9999px',
       },
       boxShadow: {
-        xs: '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
-        sm: '0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.08)',
-        md: '0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.08)',
-        lg: '0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.08)',
-        xl: '0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.1)',
-        card: '0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.06)',
-        'card-hover': '0 10px 20px -3px rgba(249, 115, 22, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.05)',
+        xs: '0 4px 16px rgba(124, 45, 28, 0.06)',
+        sm: '0 8px 24px rgba(124, 45, 28, 0.08)',
+        md: '0 14px 36px rgba(124, 45, 28, 0.10)',
+        lg: '0 20px 48px rgba(124, 45, 28, 0.14)',
+        xl: '0 24px 60px rgba(124, 45, 28, 0.18)',
+        glass: '0 12px 40px rgba(132, 48, 28, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+        'glass-hover': '0 18px 48px rgba(132, 48, 28, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92)',
+        card: '0 12px 40px rgba(132, 48, 28, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+        'card-hover': '0 18px 48px rgba(132, 48, 28, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92)',
+        orange: '0 10px 26px rgba(201, 58, 29, 0.28)',
+      },
+      transitionDuration: {
+        press: '120ms',
+        ui: '240ms',
       },
       animation: {
-        'float': 'float 8s ease-in-out infinite',
-        'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
-        'slide-up-fade': 'slideUpFade 0.4s ease-out forwards',
+        'fade-in': 'wlFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both',
+        'slide-up-fade': 'wlSlideUpFade 260ms cubic-bezier(0.22, 1, 0.36, 1) both',
+        'sheet-up': 'wlSheetUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both',
+        shimmer: 'wlShimmer 1.6s ease-in-out infinite',
       },
       keyframes: {
-        slideUpFade: {
-          '0%': { opacity: '0', transform: 'translateY(12px)' },
+        wlFadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
+        wlSlideUpFade: {
+          '0%': { opacity: '0', transform: 'translateY(12px) scale(0.99)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        wlSheetUp: {
+          '0%': { opacity: '0', transform: 'translateY(24px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        wlShimmer: {
+          '0%, 100%': { opacity: '0.55' },
+          '50%': { opacity: '0.9' },
         },
       },
     },

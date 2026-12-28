@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Calendar, MapPin, CheckCircle2 } from 'lucide-react';
+import GlassCard from '../common/GlassCard';
+import ScrollReveal from '../common/ScrollReveal';
 import API from '../../services/api';
 
 const HowItWorks = () => {
@@ -22,11 +24,11 @@ const HowItWorks = () => {
     try {
       const res = await API.get('/site/settings');
       if (res.success && res.data) {
-        setSettings({
-          howItWorksTitle: res.data.howItWorksTitle || 'How Worklyn Works',
-          howItWorksSubtitle: res.data.howItWorksSubtitle || 'Get your home or office repairs solved in 4 simple steps',
-          howItWorksSteps: res.data.howItWorksSteps?.length > 0 ? res.data.howItWorksSteps : settings.howItWorksSteps,
-        });
+        setSettings((prev) => ({
+          howItWorksTitle: res.data.howItWorksTitle || prev.howItWorksTitle,
+          howItWorksSubtitle: res.data.howItWorksSubtitle || prev.howItWorksSubtitle,
+          howItWorksSteps: res.data.howItWorksSteps?.length > 0 ? res.data.howItWorksSteps : prev.howItWorksSteps,
+        }));
       }
     } catch {
       // Fallback
@@ -36,38 +38,45 @@ const HowItWorks = () => {
   const icons = [Search, Calendar, MapPin, CheckCircle2];
 
   return (
-    <section className="py-16 sm:py-24 bg-white border-b border-slate-200/80">
+    <section className="py-12 sm:py-16">
       <div className="container-responsive">
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-           <span className="text-xs font-bold text-orange-600 uppercase tracking-widest mb-2 block">Direct & Simple</span>
-           <h2 className="text-2xl sm:text-4xl font-sora font-bold text-slate-900 mb-3 tracking-tight uppercase">{settings.howItWorksTitle}</h2>
-           <p className="text-xs sm:text-sm text-slate-500 font-medium uppercase tracking-wider">{settings.howItWorksSubtitle}</p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/55 border border-white/80 text-xs font-semibold text-accent-main mb-3">
+              Direct &amp; Simple
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-text-primary mb-2 tracking-tight">
+              {settings.howItWorksTitle}
+            </h2>
+            <p className="text-sm text-text-secondary font-medium">
+              {settings.howItWorksSubtitle}
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
-          {/* Connector Line */}
-          <div className="hidden lg:block absolute top-[36px] left-[10%] right-[10%] h-[2px] bg-slate-200 pointer-events-none" />
-
-          {settings.howItWorksSteps.map((step, i) => {
-            const Icon = icons[i % icons.length];
-            return (
-              <div key={i} className="flex flex-col items-center text-center space-y-4 relative group">
-                 <div className="w-16 h-16 rounded-2xl bg-white border-2 border-slate-200 text-orange-600 flex items-center justify-center shadow-xs group-hover:border-orange-600 group-hover:bg-orange-600 group-hover:text-white transition-all duration-200 z-10 relative">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {settings.howItWorksSteps.map((step, i) => {
+              const Icon = icons[i % icons.length];
+              return (
+                <GlassCard key={i} className="flex flex-col items-center text-center space-y-4 group">
+                  <div className="w-16 h-16 rounded-2xl bg-white/65 border border-white/85 text-accent-main flex items-center justify-center shadow-xs group-hover:bg-accent-main group-hover:text-white transition-colors relative">
                     <Icon className="w-7 h-7" />
-                    <span className="absolute -top-2.5 -right-2.5 w-8 h-8 rounded-lg bg-orange-600 text-white text-[11px] font-bold flex items-center justify-center border-2 border-white shadow-xs">
-                      {step.step || `0${i+1}`}
+                    <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-accent-main text-white text-[11px] font-bold flex items-center justify-center border-2 border-white shadow-xs">
+                      {step.step || `0${i + 1}`}
                     </span>
-                 </div>
-                 <div className="space-y-1.5">
-                    <h3 className="font-sora font-bold text-base text-slate-900 group-hover:text-orange-600 transition-colors tracking-tight uppercase">{step.title}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed max-w-[240px] mx-auto font-medium">
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="font-bold text-base text-text-primary group-hover:text-accent-main transition-colors">
+                      {step.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-medium">
                       {step.description}
                     </p>
-                 </div>
-              </div>
-            );
-          })}
-        </div>
+                  </div>
+                </GlassCard>
+              );
+            })}
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

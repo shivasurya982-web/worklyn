@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import GlassCard from '../common/GlassCard';
+import ScrollReveal from '../common/ScrollReveal';
 
 const faqs = [
   {
@@ -21,7 +22,7 @@ const faqs = [
   },
   {
     q: 'How do I register as a worker on Worklyn?',
-    a: 'Click "Become a Partner" on the hero section or navbar, complete the registration form with your profession, experience, portfolio, and identity documents. Once admin verifies your application, your profile becomes active.',
+    a: 'Click "Register" or go to Worker Registration, complete the form with your profession, experience, portfolio, and identity documents. Once admin verifies your application, your profile becomes active.',
   },
 ];
 
@@ -29,45 +30,56 @@ const FAQSection = () => {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="py-16 sm:py-20 bg-[#F8FAFC]">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-xl mx-auto mb-12">
-          <span className="text-xs font-bold text-orange-600 uppercase tracking-widest block mb-1">
-            Help Center
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-sora font-bold text-slate-900 uppercase tracking-tight">
-            Frequently Asked Questions
-          </h2>
-        </div>
+    <section className="py-12 sm:py-16">
+      <div className="container-responsive max-w-4xl">
+        <ScrollReveal>
+          <div className="text-center max-w-xl mx-auto mb-10">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/55 border border-white/80 text-xs font-semibold text-accent-main mb-3">
+              Help Center
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-text-primary tracking-tight">
+              Frequently Asked Questions
+            </h2>
+          </div>
 
-        <div className="space-y-3">
-          {faqs.map((faq, index) => {
-            const isOpen = openIndex === index;
-            return (
-              <GlassCard
-                key={faq.q}
-                className="cursor-pointer transition-all bg-white border border-slate-200/80 p-5"
-                onClick={() => setOpenIndex(isOpen ? -1 : index)}
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <h3 className="font-sora font-bold text-sm text-slate-900">
-                    {faq.q}
-                  </h3>
-                  <ChevronDown
-                    className={`w-4 h-4 text-orange-600 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </div>
-                {isOpen && (
-                  <p className="text-xs text-slate-600 leading-relaxed mt-3 pt-3 border-t border-slate-100 animate-fade-in font-medium">
-                    {faq.a}
-                  </p>
-                )}
-              </GlassCard>
-            );
-          })}
-        </div>
+          <div className="space-y-3.5">
+            {faqs.map((faq, index) => {
+              const isOpen = openIndex === index;
+              return (
+                <GlassCard
+                  key={faq.q}
+                  hover={false}
+                  className="p-0"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenIndex(isOpen ? -1 : index)}
+                    className="w-full min-h-[56px] p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  >
+                    <h3 className="font-bold text-sm sm:text-base text-text-primary">
+                      {faq.q}
+                    </h3>
+                    <span className="min-w-[36px] min-h-[36px] rounded-full bg-white/60 border border-white/80 flex items-center justify-center shrink-0">
+                      <ChevronDown
+                        className={`w-4 h-4 text-accent-main transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-white/55 animate-fade-in">
+                      <p className="text-sm text-text-secondary leading-relaxed font-medium">
+                        {faq.a}
+                      </p>
+                    </div>
+                  )}
+                </GlassCard>
+              );
+            })}
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

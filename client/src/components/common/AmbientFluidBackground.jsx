@@ -1,7 +1,7 @@
 import React from 'react';
 
 const AmbientFluidBackground = () => {
-  return null;
+  return <div className="wl-ambient-bg" aria-hidden="true" />;
 };
 
 export default AmbientFluidBackground;

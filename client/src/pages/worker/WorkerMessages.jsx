@@ -1,7 +1,8 @@
 import { getImageUrl, handleImageError, DEFAULT_AVATAR } from '../../utils/imageUtils';
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import DashboardLayout from '../../components/layout/DashboardLayout';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
 import { useSocket } from '../../context/SocketContext';
@@ -9,14 +10,13 @@ import {
   MessageSquare, Send, MapPin,
   CheckCheck, Phone, Edit2,
   Trash2, ArrowLeft, Copy,
-  Loader2, Search, X, User
+  Loader2, Search, X, User,
 } from 'lucide-react';
 import API from '../../services/api';
 import LocationMessage from '../../components/chat/LocationMessage';
 
 const WorkerMessages = () => {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { socket, isUserOnline } = useSocket();
   const { fetchNotifications, showToast } = useNotification();
   const [searchParams] = useSearchParams();
@@ -80,11 +80,11 @@ const WorkerMessages = () => {
       };
 
       const handleMessageEdited = (editedMsg) => {
-        setMessages(prev => prev.map(m => m._id === editedMsg._id ? editedMsg : m));
+        setMessages((prev) => prev.map((m) => (m._id === editedMsg._id ? editedMsg : m)));
       };
 
       const handleMessageDeleted = (deletedId) => {
-        setMessages(prev => prev.filter(m => m._id !== deletedId));
+        setMessages((prev) => prev.filter((m) => m._id !== deletedId));
         fetchConversations();
       };
 
@@ -198,7 +198,7 @@ const WorkerMessages = () => {
     const geoOptions = {
       enableHighAccuracy: true,
       timeout: 10000,
-      maximumAge: 0
+      maximumAge: 0,
     };
 
     navigator.geolocation.getCurrentPosition(
@@ -209,7 +209,7 @@ const WorkerMessages = () => {
             conversationId: selectedConversation._id,
             content: `📍 Shared a location`,
             type: 'location',
-            location: { lat, lng }
+            location: { lat, lng },
           });
           if (res.success) {
             showToast('Success', 'Location shared successfully', 'success');
@@ -221,7 +221,7 @@ const WorkerMessages = () => {
           setLocationLoading(false);
         }
       },
-      (error) => {
+      () => {
         setLocationLoading(false);
         showToast('Error', 'Unable to get location.', 'error');
       },
@@ -259,7 +259,7 @@ const WorkerMessages = () => {
     try {
       await API.delete(`/chat/conversations/${convId}`);
       showToast('Deleted', 'Chat removed', 'info');
-      setConversations(prev => prev.filter(c => c._id !== convId));
+      setConversations((prev) => prev.filter((c) => c._id !== convId));
       if (selectedConversation?._id === convId) {
         setSelectedConversation(null);
         setView('list');
@@ -294,7 +294,7 @@ const WorkerMessages = () => {
     if (currentDate !== prevDate) {
       return (
         <div className="flex justify-center my-4">
-          <span className="bg-orange-100 text-accent-main text-[10px] font-bold px-3 py-1 rounded-full border border-orange-200 uppercase tracking-wider">
+          <span className="bg-white/65 text-accent-main text-xs font-semibold px-3.5 py-1 rounded-full border border-white/80 shadow-xs">
             {formatMessageDate(currentMsg.createdAt)}
           </span>
         </div>
@@ -303,37 +303,41 @@ const WorkerMessages = () => {
     return null;
   };
 
-  const filteredConversations = conversations.filter(c =>
+  const filteredConversations = conversations.filter((c) =>
     getRecipient(c).name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
     <DashboardLayout title="Client Inbox" subtitle="Manage your service requests and client updates">
-      <div className="bg-white/70 backdrop-blur-2xl rounded-[2.5rem] shadow-sm border border-white/60 overflow-hidden flex h-[750px] max-h-[85vh]">
-
+      <div className="wl-glass overflow-hidden flex h-[calc(100dvh-13.5rem)] tablet:h-[calc(100dvh-14.5rem)] desktop:h-[calc(100dvh-11.5rem)] min-h-[460px] max-h-[760px]">
         {/* ── Sidebar ── */}
-        <div className={`${view === 'chat' ? 'hidden md:flex' : 'flex'} w-full md:w-[350px] flex-col border-r border-gray-200 bg-orange-50/30`}>
-          <div className="p-5 border-b border-gray-200 bg-white/60">
-            <h3 className="font-sora font-black text-base text-text-primary mb-4 flex items-center gap-2 uppercase tracking-wider">
-              Clients <span className="text-[10px] bg-accent-main text-white px-2.5 py-0.5 rounded-full shadow-xs">{conversations.length}</span>
+        <div
+          className={`${
+            view === 'chat' ? 'hidden md:flex' : 'flex'
+          } w-full md:w-[330px] flex-col border-r border-white/60 bg-white/25`}
+        >
+          <div className="p-4 sm:p-5 border-b border-white/60 bg-white/30">
+            <h3 className="font-bold text-base text-text-primary mb-3 flex items-center gap-2">
+              Clients{' '}
+              <span className="text-xs bg-accent-main text-white px-2.5 py-0.5 rounded-full">
+                {conversations.length}
+              </span>
             </h3>
-            <div className="relative group">
-              <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 group-focus-within:text-accent-main" />
+            <div className="relative">
+              <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search clients..."
                 value={searchTerm}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white border-gray-200 rounded-xl py-2.5 pl-10 pr-4 text-xs focus:ring-2 focus:ring-accent-main/10 focus:border-accent-main transition-all font-bold text-text-primary placeholder:text-text-muted uppercase tracking-wider"
+                className="w-full min-h-[44px] py-2 pl-10 pr-4 text-sm font-medium"
               />
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar">
             {loading ? (
-              <div className="flex justify-center items-center h-40">
-                <Loader2 className="w-8 h-8 text-accent-main animate-spin" />
-              </div>
+              <LoadingSpinner message="Loading chats..." />
             ) : filteredConversations.length > 0 ? (
               filteredConversations.map((conv) => {
                 const recipient = getRecipient(conv);
@@ -343,57 +347,78 @@ const WorkerMessages = () => {
                   <div
                     key={conv._id}
                     onClick={() => setSelectedConversation(conv)}
-                    className={`p-3.5 rounded-2xl flex items-center gap-3.5 transition-all cursor-pointer group relative ${
-                      isSelected ? 'bg-accent-main text-white shadow-sm' : 'hover:bg-white/80 border border-transparent'
+                    className={`p-3 rounded-[20px] flex items-center gap-3 transition-colors cursor-pointer group relative min-h-[64px] ${
+                      isSelected
+                        ? 'bg-accent-main text-white shadow-orange'
+                        : 'hover:bg-white/60 border border-transparent hover:border-white/80'
                     }`}
                   >
                     <div className="relative shrink-0">
                       <img
-                        src={getImageUrl(recipient.avatar, DEFAULT_AVATAR(recipient.name || 'User'))} onError={(e) => handleImageError(e, DEFAULT_AVATAR(recipient.name || 'User'))}
+                        src={getImageUrl(recipient.avatar, DEFAULT_AVATAR(recipient.name || 'User'))}
+                        onError={(e) => handleImageError(e, DEFAULT_AVATAR(recipient.name || 'User'))}
                         alt={recipient.name}
-                        className={`w-12 h-12 rounded-2xl object-cover border-2 shadow-xs ${isSelected ? 'border-white' : 'border-accent-main'}`}
+                        className={`w-11 h-11 rounded-full object-cover border-2 shadow-xs ${
+                          isSelected ? 'border-white' : 'border-white/80'
+                        }`}
                       />
-                      {online && <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white" />}
+                      {online && (
+                        <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#147A4B] rounded-full border-2 border-white" />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex justify-between items-center mb-1">
-                        <h4 className="text-xs font-black truncate uppercase tracking-tight">{recipient.name}</h4>
-                        <div className="flex items-center gap-1.5">
-                           <span className={`text-[9px] font-bold ${isSelected ? 'text-white/80' : 'text-text-muted'}`}>
-                            {conv.lastMessageAt ? new Date(conv.lastMessageAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                      <div className="flex justify-between items-center mb-0.5 gap-2">
+                        <h4 className="text-sm font-bold truncate">{recipient.name}</h4>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className={`text-[11px] font-medium ${isSelected ? 'text-white/85' : 'text-text-muted'}`}>
+                            {conv.lastMessageAt
+                              ? new Date(conv.lastMessageAt).toLocaleTimeString([], {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })
+                              : ''}
                           </span>
                           <button
+                            type="button"
                             onClick={(e) => handleDeleteConversation(e, conv._id)}
-                            className={`p-1 rounded-lg transition-all opacity-0 group-hover:opacity-100 ${isSelected ? 'hover:bg-white/20 text-white' : 'hover:bg-red-50 text-red-500'}`}
+                            aria-label="Delete conversation"
+                            className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full transition-opacity opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer ${
+                              isSelected ? 'hover:bg-white/20 text-white' : 'hover:bg-red-50 text-[#B42318]'
+                            }`}
                             title="Delete Chat"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
-                      <p className={`text-[11px] truncate font-medium ${isSelected ? 'text-white/90' : 'text-text-muted'}`}>
-                         {conv.lastMessage || 'Ready for message...'}
+                      <p className={`text-xs truncate font-medium ${isSelected ? 'text-white/90' : 'text-text-secondary'}`}>
+                        {conv.lastMessage || 'Ready for message...'}
                       </p>
                     </div>
                   </div>
                 );
               })
             ) : (
-              <div className="text-center py-20 px-6 opacity-60">
-                <User className="w-10 h-10 text-text-muted mx-auto mb-3" />
-                <p className="text-xs font-bold text-text-muted uppercase tracking-wider">No active clients</p>
+              <div className="text-center py-16 px-4">
+                <User className="w-10 h-10 text-text-muted mx-auto mb-3 opacity-70" />
+                <p className="text-xs font-semibold text-text-muted">No active clients</p>
               </div>
             )}
           </div>
         </div>
 
         {/* ── Chat Window ── */}
-        <div className={`${view === 'list' ? 'hidden md:flex' : 'flex'} flex-1 flex-col bg-white/40 relative backdrop-blur-2xl`}>
+        <div className={`${view === 'list' ? 'hidden md:flex' : 'flex'} flex-1 flex-col bg-white/15 relative`}>
           {selectedConversation ? (
             <>
               {/* Header */}
-              <div className="flex items-center gap-4 p-4 border-b border-gray-200 bg-white/80 backdrop-blur-xl z-10 sticky top-0 shrink-0">
-                <button onClick={() => setView('list')} className="md:hidden p-2 -ml-2 rounded-xl hover:bg-gray-100 text-text-primary">
+              <div className="flex items-center gap-3 p-3.5 sm:p-4 border-b border-white/60 bg-white/40 z-10 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setView('list')}
+                  aria-label="Back to clients"
+                  className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center -ml-1 rounded-full hover:bg-white/60 text-text-primary cursor-pointer"
+                >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
                 {(() => {
@@ -401,27 +426,42 @@ const WorkerMessages = () => {
                   const online = isUserOnline(recipient._id);
                   return (
                     <>
-                      <div className="relative">
+                      <div className="relative shrink-0">
                         <img
-                          src={getImageUrl(recipient.avatar, DEFAULT_AVATAR(recipient.name))} onError={(e) => handleImageError(e, DEFAULT_AVATAR(recipient.name))}
-                          className="w-11 h-11 rounded-2xl object-cover shadow-xs border-2 border-accent-main"
+                          src={getImageUrl(recipient.avatar, DEFAULT_AVATAR(recipient.name))}
+                          onError={(e) => handleImageError(e, DEFAULT_AVATAR(recipient.name))}
+                          alt={recipient.name}
+                          className="w-10 h-10 rounded-full object-cover shadow-xs border-2 border-white"
                         />
-                        {online && <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white" />}
+                        {online && (
+                          <span className="absolute bottom-0 right-0 w-3 h-3 bg-[#147A4B] rounded-full border-2 border-white" />
+                        )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-sora font-black text-base text-text-primary truncate tracking-tight">{recipient.name}</h4>
+                        <h4 className="font-bold text-sm sm:text-base text-text-primary truncate">
+                          {recipient.name}
+                        </h4>
                         <div className="flex items-center gap-1.5">
-                           <div className={`w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-text-muted'}`} />
-                           <p className={`text-[10px] font-bold uppercase tracking-wider ${online ? 'text-emerald-600' : 'text-text-muted'}`}>
-                             {online ? 'ONLINE' : 'OFFLINE'}
-                           </p>
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              online ? 'bg-[#147A4B]' : 'bg-text-muted/60'
+                            }`}
+                          />
+                          <p
+                            className={`text-xs font-semibold ${
+                              online ? 'text-[#147A4B]' : 'text-text-muted'
+                            }`}
+                          >
+                            {online ? 'Online' : 'Offline'}
+                          </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         {recipient.phone && (
                           <a
                             href={`tel:${recipient.phone.replace(/\s+/g, '')}`}
-                            className="p-3 rounded-2xl bg-orange-50 text-accent-main hover:bg-accent-main hover:text-white transition-all border border-orange-100 shadow-xs"
+                            aria-label="Call client"
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/65 text-accent-main hover:bg-accent-main hover:text-white transition-colors border border-white/85 shadow-xs"
                             title="Call Client"
                           >
                             <Phone className="w-4 h-4" />
@@ -434,7 +474,7 @@ const WorkerMessages = () => {
               </div>
 
               {/* Chat Area */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-2 bg-transparent relative custom-scrollbar">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2 custom-scrollbar">
                 {messages.length > 0 ? (
                   messages.map((msg, index) => {
                     const isOwn = String(msg.sender?._id || msg.sender) === String(user?._id || user);
@@ -442,25 +482,51 @@ const WorkerMessages = () => {
                     return (
                       <React.Fragment key={msg._id}>
                         {renderDateSeparator(msg, prevMsg)}
-                        <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'} mb-1 group`}>
+                        <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'} mb-1.5 group`}>
                           <div className={`relative max-w-[85%] sm:max-w-[75%] flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
-
                             {/* Hover Actions */}
-                            <div className={`absolute -top-7 ${isOwn ? 'right-0' : 'left-0'} opacity-0 group-hover:opacity-100 transition-all flex items-center gap-1 bg-white rounded-xl shadow-md border border-gray-200 p-1 z-20`}>
-                               <button onClick={() => handleCopyMessage(msg.content)} className="p-1.5 hover:bg-gray-100 rounded-lg text-text-muted hover:text-text-primary" title="Copy"><Copy className="w-3.5 h-3.5" /></button>
-                               {isOwn && msg.type === 'text' && (
-                                 <>
-                                   <button onClick={() => { setEditingMessage(msg); setMessageText(msg.content); }} className="p-1.5 hover:bg-gray-100 rounded-lg text-text-muted hover:text-accent-main" title="Edit"><Edit2 className="w-3.5 h-3.5" /></button>
-                                   <button onClick={() => handleDeleteMessage(msg._id)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-500" title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
-                                 </>
-                               )}
+                            <div className="mb-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-1 bg-white/85 rounded-full shadow-xs border border-white p-1 z-20">
+                              <button
+                                type="button"
+                                onClick={() => handleCopyMessage(msg.content)}
+                                aria-label="Copy message"
+                                className="min-w-[32px] min-h-[32px] flex items-center justify-center hover:bg-white rounded-full text-text-secondary hover:text-text-primary cursor-pointer"
+                                title="Copy"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                              {isOwn && msg.type === 'text' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingMessage(msg);
+                                      setMessageText(msg.content);
+                                    }}
+                                    aria-label="Edit message"
+                                    className="min-w-[32px] min-h-[32px] flex items-center justify-center hover:bg-white rounded-full text-text-secondary hover:text-accent-main cursor-pointer"
+                                    title="Edit"
+                                  >
+                                    <Edit2 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteMessage(msg._id)}
+                                    aria-label="Delete message"
+                                    className="min-w-[32px] min-h-[32px] flex items-center justify-center hover:bg-red-50 rounded-full text-[#B42318] cursor-pointer"
+                                    title="Delete"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </>
+                              )}
                             </div>
 
                             <div
-                              className={`rounded-2xl px-4 py-3 text-sm shadow-xs transition-all relative ${
+                              className={`rounded-[22px] px-4 py-3 text-sm shadow-xs ${
                                 isOwn
-                                  ? 'bg-accent-main text-white rounded-tr-none'
-                                  : 'bg-white/80 text-text-primary rounded-tl-none border border-gray-200'
+                                  ? 'bg-accent-main text-white rounded-tr-sm shadow-orange'
+                                  : 'bg-white/75 text-text-primary rounded-tl-sm border border-white/85'
                               }`}
                             >
                               {msg.type === 'location' ? (
@@ -470,11 +536,14 @@ const WorkerMessages = () => {
                               )}
 
                               <div className={`flex items-center gap-1.5 mt-1.5 ${isOwn ? 'justify-end' : 'justify-start'}`}>
-                                <span className={`text-[9px] font-bold uppercase tracking-wider ${isOwn ? 'text-white/80' : 'text-text-muted'}`}>
-                                  {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                <span className={`text-[11px] font-medium ${isOwn ? 'text-white/85' : 'text-text-muted'}`}>
+                                  {new Date(msg.createdAt).toLocaleTimeString([], {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
                                 </span>
                                 {isOwn && (
-                                  <CheckCheck className={`w-3.5 h-3.5 ${msg.isRead ? 'text-white' : 'text-white/50'}`} />
+                                  <CheckCheck className={`w-3.5 h-3.5 ${msg.isRead ? 'text-white' : 'text-white/55'}`} />
                                 )}
                               </div>
                             </div>
@@ -484,16 +553,16 @@ const WorkerMessages = () => {
                     );
                   })
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-full text-center p-10 space-y-4">
-                     <div className="w-20 h-20 bg-orange-50/80 rounded-3xl flex items-center justify-center border border-orange-100/80">
-                        <MessageSquare className="w-10 h-10 text-accent-main" />
-                     </div>
-                     <h4 className="font-sora font-black text-lg text-text-primary uppercase tracking-tight">Client Conversation</h4>
+                  <div className="flex flex-col items-center justify-center h-full text-center p-8 space-y-3">
+                    <div className="w-16 h-16 bg-white/60 rounded-2xl flex items-center justify-center border border-white/80">
+                      <MessageSquare className="w-8 h-8 text-accent-main" />
+                    </div>
+                    <h4 className="font-bold text-base text-text-primary">Client Conversation</h4>
                   </div>
                 )}
                 {isTyping && (
-                  <div className="flex justify-start mb-4">
-                    <div className="bg-white/80 border border-gray-200 rounded-xl px-4 py-2 text-[10px] text-accent-main font-bold uppercase tracking-wider italic animate-pulse shadow-xs">
+                  <div className="flex justify-start mb-3">
+                    <div className="bg-white/70 border border-white/85 rounded-full px-4 py-1.5 text-xs text-accent-main font-semibold italic">
                       Client is typing...
                     </div>
                   </div>
@@ -502,23 +571,34 @@ const WorkerMessages = () => {
               </div>
 
               {/* Input Area */}
-              <div className="p-4 border-t border-gray-200 bg-white/80 backdrop-blur-xl shrink-0">
+              <div className="p-3 sm:p-4 border-t border-white/60 bg-white/40 shrink-0">
                 <form onSubmit={handleSendMessage} className="max-w-5xl mx-auto">
                   {editingMessage && (
-                    <div className="flex items-center justify-between bg-orange-50 px-4 py-2 rounded-xl border border-orange-200 mb-2">
-                      <span className="text-[10px] font-bold text-accent-main flex items-center gap-2 uppercase tracking-wider">
-                         <Edit2 className="w-3.5 h-3.5" /> Editing Message
+                    <div className="flex items-center justify-between bg-white/75 px-4 py-2 rounded-full border border-white/85 mb-2">
+                      <span className="text-xs font-semibold text-accent-main flex items-center gap-2">
+                        <Edit2 className="w-3.5 h-3.5" /> Editing Message
                       </span>
-                      <button type="button" onClick={() => { setEditingMessage(null); setMessageText(''); }} className="text-text-muted hover:text-red-500 p-1"><X className="w-4 h-4" /></button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingMessage(null);
+                          setMessageText('');
+                        }}
+                        aria-label="Cancel editing"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-text-secondary hover:text-[#B42318] cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
                     </div>
                   )}
 
-                  <div className="flex items-end gap-2 bg-white/90 p-2 rounded-2xl border border-gray-200 shadow-xs">
+                  <div className="flex items-end gap-2 bg-white/70 p-1.5 rounded-[24px] border border-white/85 shadow-xs">
                     <button
                       type="button"
                       onClick={handleShareLocation}
                       disabled={locationLoading || !selectedConversation}
-                      className="p-3 rounded-xl bg-orange-50/80 text-accent-main hover:bg-accent-main hover:text-white transition-all border border-orange-100/80 disabled:opacity-40 shrink-0 cursor-pointer"
+                      aria-label="Share current location"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/70 text-accent-main hover:bg-accent-main hover:text-white transition-colors border border-white/85 disabled:opacity-40 shrink-0 cursor-pointer"
                       title="Share Location"
                     >
                       {locationLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <MapPin className="w-5 h-5" />}
@@ -533,7 +613,7 @@ const WorkerMessages = () => {
                         e.target.style.height = e.target.scrollHeight + 'px';
                       }}
                       placeholder="Write a message..."
-                      className="flex-1 bg-transparent border-none focus:ring-0 text-sm font-medium py-2.5 px-2 text-text-primary placeholder:text-text-muted resize-none max-h-32 custom-scrollbar overflow-y-auto"
+                      className="flex-1 !bg-transparent !border-none !shadow-none focus:ring-0 text-sm font-medium py-2.5 px-2 text-text-primary placeholder:text-text-muted resize-none max-h-32 custom-scrollbar overflow-y-auto"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey) {
                           e.preventDefault();
@@ -545,22 +625,25 @@ const WorkerMessages = () => {
                     <button
                       type="submit"
                       disabled={!messageText.trim() || sending}
-                      className="p-3 bg-gradient-to-b from-[#2C2C2E] to-[#1C1C1E] hover:from-[#3A3A3C] hover:to-[#2C2C2E] text-white rounded-xl shadow-xs active:scale-95 disabled:opacity-50 transition-all flex items-center justify-center shrink-0 cursor-pointer"
+                      aria-label="Send message"
+                      className="min-w-[44px] min-h-[44px] bg-accent-main hover:bg-accent-hover text-white rounded-full shadow-orange transition-transform duration-[120ms] active:scale-[0.97] disabled:opacity-45 flex items-center justify-center shrink-0 cursor-pointer"
                     >
-                      {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5 fill-current" />}
+                      {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-4 h-4" />}
                     </button>
                   </div>
                 </form>
               </div>
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full text-center p-12 space-y-6">
-              <div className="w-24 h-24 bg-white/80 rounded-3xl flex items-center justify-center shadow-xs border border-gray-200">
-                 <MessageSquare className="w-12 h-12 text-accent-main" />
+            <div className="flex flex-col items-center justify-center h-full text-center p-8 space-y-5">
+              <div className="w-20 h-20 bg-white/65 rounded-3xl flex items-center justify-center shadow-xs border border-white/85">
+                <MessageSquare className="w-10 h-10 text-accent-main" />
               </div>
-              <div className="space-y-2">
-                 <h3 className="font-sora font-black text-xl text-text-primary uppercase tracking-tight">Client Inbox</h3>
-                 <p className="text-xs font-bold text-text-muted max-w-[280px] mx-auto leading-relaxed uppercase tracking-wider">Select a conversation on the left to start messaging your client.</p>
+              <div className="space-y-1.5">
+                <h3 className="font-bold text-xl text-text-primary">Client Inbox</h3>
+                <p className="text-xs font-medium text-text-secondary max-w-[260px] mx-auto leading-relaxed">
+                  Select a conversation on the left to start messaging your client.
+                </p>
               </div>
             </div>
           )}

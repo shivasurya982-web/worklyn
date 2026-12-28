@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import API from '../services/api';
 import { useAuth } from './AuthContext';
 import { useSocket } from './SocketContext';
+import ToastContainer from '../components/common/Toast';
 
 const NotificationContext = createContext();
 
@@ -32,7 +33,7 @@ export const NotificationProvider = ({ children }) => {
 
         // If it's a chat notification, update that count too
         if (newNotif.type === 'chat') {
-          setUnreadMessagesCount(prev => prev + 1);
+          setUnreadMessagesCount((prev) => prev + 1);
         }
 
         showToast(newNotif.title, newNotif.message, 'info');
@@ -65,7 +66,7 @@ export const NotificationProvider = ({ children }) => {
         setUnreadCount(res.data.unreadCount || 0);
 
         // Calculate unread messages
-        const msgCount = notifs.filter(n => n.type === 'chat' && !n.isRead).length;
+        const msgCount = notifs.filter((n) => n.type === 'chat' && !n.isRead).length;
         setUnreadMessagesCount(msgCount);
       }
     } catch (err) {
@@ -82,9 +83,9 @@ export const NotificationProvider = ({ children }) => {
       setUnreadCount((prev) => Math.max(0, prev - 1));
 
       // Update message count if it was a chat notification
-      const notif = notifications.find(n => n._id === id);
+      const notif = notifications.find((n) => n._id === id);
       if (notif && notif.type === 'chat') {
-        setUnreadMessagesCount(prev => Math.max(0, prev - 1));
+        setUnreadMessagesCount((prev) => Math.max(0, prev - 1));
       }
     } catch (err) {
       console.error('Failed to mark read:', err.message);
@@ -130,34 +131,7 @@ export const NotificationProvider = ({ children }) => {
       }}
     >
       {children}
-      {/* Toast Notification Overlay */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`pointer-events-auto p-4 rounded-2xl border flex items-start gap-3 shadow-lg transition-all duration-300 animate-slide-in backdrop-blur-xl ${
-              toast.type === 'error'
-                ? 'border-red-200 bg-red-50/95 text-red-900'
-                : toast.type === 'info'
-                ? 'border-orange-200 bg-orange-50/95 text-orange-950'
-                : 'border-emerald-200 bg-emerald-50/95 text-emerald-900'
-            }`}
-          >
-            <div className="flex-1">
-              <h4 className="text-xs font-black uppercase tracking-wider">{toast.title}</h4>
-              {toast.message && (
-                <p className="text-xs font-medium mt-1">{toast.message}</p>
-              )}
-            </div>
-            <button
-              onClick={() => removeToast(toast.id)}
-              className="text-text-muted hover:text-text-primary text-xs font-bold p-1 cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
-        ))}
-      </div>
+      <ToastContainer toasts={toasts} onRemove={removeToast} />
     </NotificationContext.Provider>
   );
 };

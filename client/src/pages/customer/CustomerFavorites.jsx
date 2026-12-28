@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import WorkerCard from '../../components/common/WorkerCard';
+import EmptyState from '../../components/common/EmptyState';
+import { SkeletonCard } from '../../components/common/Skeleton';
 import API from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
 import { useNavigate } from 'react-router-dom';
@@ -50,8 +52,10 @@ const CustomerFavorites = () => {
       subtitle="Rapid access to your favorite service professionals"
     >
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       ) : favorites.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -66,14 +70,16 @@ const CustomerFavorites = () => {
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 bg-white/60 rounded-[2.5rem] border-2 border-dashed border-gray-200">
-           <div className="w-16 h-16 bg-orange-50/80 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-orange-100/80">
-              <Heart className="w-8 h-8 text-accent-main" />
-           </div>
-           <h4 className="font-sora font-black text-xl text-text-primary mb-2 uppercase tracking-tight">No Favorites Yet</h4>
-           <p className="text-xs text-text-muted max-w-[280px] mx-auto leading-relaxed font-semibold uppercase tracking-wider mb-6">Explore workers and tap the heart icon to save them for later.</p>
-           <PremiumButton variant="black" size="lg" onClick={() => navigate('/customer/search')}>EXPLORE WORKERS</PremiumButton>
-        </div>
+        <EmptyState
+          icon={Heart}
+          title="No favorites yet"
+          description="Explore workers and tap the heart icon to save them for later."
+          action={
+            <PremiumButton variant="gold" size="lg" onClick={() => navigate('/customer/search')}>
+              Explore Workers
+            </PremiumButton>
+          }
+        />
       )}
     </DashboardLayout>
   );

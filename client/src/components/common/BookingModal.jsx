@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { X, Calendar, Clock, MapPin, FileText, DollarSign, Sparkles } from 'lucide-react';
+import { Calendar, Clock, MapPin, FileText, DollarSign, Sparkles } from 'lucide-react';
+import Modal from './Modal';
+import PremiumButton from './PremiumButton';
 import { getImageUrl, handleImageError, DEFAULT_AVATAR } from '../../utils/imageUtils';
 
 const BookingModal = ({ worker, onClose, onBook }) => {
@@ -48,46 +50,37 @@ const BookingModal = ({ worker, onClose, onBook }) => {
   const avatarUrl = getImageUrl(worker.avatar, fallbackAvatar);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/30 backdrop-blur-md">
-      <div
-        className="glass-card bg-white/90 backdrop-blur-xl rounded-3xl p-4 sm:p-6 w-full max-w-lg shadow-2xl border border-white/60 animate-fade-in max-h-[90dvh] overflow-y-auto custom-scrollbar"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between mb-6 pb-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <img
-              src={avatarUrl}
-              alt={worker.name}
-              onError={(e) => handleImageError(e, fallbackAvatar)}
-              className="w-12 h-12 rounded-2xl object-cover border border-accent-main"
-            />
-            <div>
-              <h3 className="font-sora font-black text-text-primary text-base">{worker.name}</h3>
-              <p className="text-xs text-text-muted font-semibold">{worker.category?.name || worker.category}</p>
-              <p className="text-xs font-bold text-accent-main mt-0.5">₹{hourlyRate}/hr</p>
-            </div>
+    <Modal isOpen={true} onClose={onClose} title={`Book ${worker.name}`} maxWidth="max-w-lg">
+      <div className="space-y-5">
+        {/* Worker summary */}
+        <div className="flex items-center gap-3.5 p-3.5 rounded-[20px] bg-white/55 border border-white/80">
+          <img
+            src={avatarUrl}
+            alt={worker.name}
+            onError={(e) => handleImageError(e, fallbackAvatar)}
+            className="w-12 h-12 rounded-2xl object-cover border border-white/80 shrink-0"
+          />
+          <div className="min-w-0">
+            <h4 className="font-bold text-text-primary text-sm truncate">{worker.name}</h4>
+            <p className="text-xs text-text-secondary font-medium truncate">
+              {worker.category?.name || worker.category || worker.profession}
+            </p>
+            <p className="text-xs font-bold text-accent-main mt-0.5">₹{hourlyRate}/hr</p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl text-text-muted hover:bg-gray-100 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-bold">
+            <div className="p-3.5 rounded-2xl bg-red-50/90 border border-red-200 text-xs text-[#B42318] font-semibold">
               {error}
             </div>
           )}
 
           {/* Date & Time */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="text-xs font-bold text-text-secondary mb-1.5 block">
-                <Calendar className="w-3.5 h-3.5 inline mr-1 text-accent-main" />Date *
+              <label className="text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-accent-main" /> Date *
               </label>
               <input
                 type="date"
@@ -96,12 +89,12 @@ const BookingModal = ({ worker, onClose, onBook }) => {
                 onChange={handleChange}
                 min={today}
                 required
-                className="w-full text-xs font-semibold px-4 py-3 rounded-xl border border-gray-200 bg-white/80 focus:outline-none focus:border-accent-main text-text-primary"
+                className="w-full min-h-[46px] text-sm font-medium px-4 py-2.5"
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-text-secondary mb-1.5 block">
-                <Clock className="w-3.5 h-3.5 inline mr-1 text-accent-main" />Time *
+              <label className="text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-accent-main" /> Time *
               </label>
               <input
                 type="time"
@@ -109,15 +102,15 @@ const BookingModal = ({ worker, onClose, onBook }) => {
                 value={form.scheduledTime}
                 onChange={handleChange}
                 required
-                className="w-full text-xs font-semibold px-4 py-3 rounded-xl border border-gray-200 bg-white/80 focus:outline-none focus:border-accent-main text-text-primary"
+                className="w-full min-h-[46px] text-sm font-medium px-4 py-2.5"
               />
             </div>
           </div>
 
           {/* Address */}
           <div>
-            <label className="text-xs font-bold text-text-secondary mb-1.5 block">
-              <MapPin className="w-3.5 h-3.5 inline mr-1 text-accent-main" />Service Address *
+            <label className="text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-accent-main" /> Service Address *
             </label>
             <input
               type="text"
@@ -126,31 +119,33 @@ const BookingModal = ({ worker, onClose, onBook }) => {
               onChange={handleChange}
               placeholder="Enter your full address"
               required
-              className="w-full text-xs font-semibold px-4 py-3 rounded-xl border border-gray-200 bg-white/80 focus:outline-none focus:border-accent-main text-text-primary placeholder:text-text-muted"
+              className="w-full min-h-[46px] text-sm font-medium px-4 py-2.5"
             />
           </div>
 
           {/* Estimated Hours */}
           <div>
-            <label className="text-xs font-bold text-text-secondary mb-1.5 block">
-              <Clock className="w-3.5 h-3.5 inline mr-1 text-accent-main" />Estimated Hours
+            <label className="text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-accent-main" /> Estimated Hours
             </label>
             <select
               name="estimatedHours"
               value={form.estimatedHours}
               onChange={handleChange}
-              className="w-full text-xs font-semibold px-4 py-3 rounded-xl border border-gray-200 bg-white/80 focus:outline-none focus:border-accent-main text-text-primary"
+              className="w-full min-h-[46px] text-sm font-medium px-4 py-2.5"
             >
               {[1, 2, 3, 4, 5, 6, 8].map((h) => (
-                <option key={h} value={h}>{h} hour{h > 1 ? 's' : ''}</option>
+                <option key={h} value={h}>
+                  {h} hour{h > 1 ? 's' : ''}
+                </option>
               ))}
             </select>
           </div>
 
           {/* Description */}
           <div>
-            <label className="text-xs font-bold text-text-secondary mb-1.5 block">
-              <FileText className="w-3.5 h-3.5 inline mr-1 text-accent-main" />Description / Issues
+            <label className="text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-accent-main" /> Description / Issues
             </label>
             <textarea
               name="description"
@@ -158,35 +153,35 @@ const BookingModal = ({ worker, onClose, onBook }) => {
               onChange={handleChange}
               placeholder="Describe the work you need done..."
               rows={3}
-              className="w-full text-xs font-semibold px-4 py-3 rounded-xl border border-gray-200 bg-white/80 focus:outline-none focus:border-accent-main text-text-primary placeholder:text-text-muted resize-none"
+              className="w-full text-sm font-medium px-4 py-3 resize-none"
             />
           </div>
 
           {/* Estimated Cost */}
-          <div className="p-4 rounded-2xl bg-orange-50/80 border border-orange-100/80 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-text-secondary text-sm">
+          <div className="p-4 rounded-[20px] bg-white/55 border border-white/80 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-text-secondary text-sm font-semibold">
               <DollarSign className="w-4 h-4 text-accent-main" />
-              <span className="font-bold uppercase tracking-wider text-xs">Estimated Total</span>
+              <span>Estimated Total</span>
             </div>
-            <span className="font-sora font-black text-lg text-accent-main">₹{estimatedCost.toLocaleString()}</span>
+            <span className="font-bold text-lg text-accent-main">
+              ₹{estimatedCost.toLocaleString()}
+            </span>
           </div>
 
           {/* Submit */}
-          <button
+          <PremiumButton
             type="submit"
-            disabled={loading}
-            className="w-full py-4 rounded-full bg-gradient-to-b from-[#2C2C2E] to-[#1C1C1E] hover:from-[#3A3A3C] hover:to-[#2C2C2E] text-white text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-60 cursor-pointer"
+            variant="gold"
+            size="lg"
+            fullWidth
+            loading={loading}
+            icon={Sparkles}
           >
-            {loading ? (
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : (
-              <Sparkles className="w-4 h-4 text-accent-main" />
-            )}
             {loading ? 'Booking...' : 'Confirm Booking'}
-          </button>
+          </PremiumButton>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 };
 

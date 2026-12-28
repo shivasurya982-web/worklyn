@@ -44,7 +44,10 @@ const AdminComplaints = lazy(() => import('../pages/admin/AdminComplaints'));
 
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-transparent">
-    <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" />
+    <div className="wl-glass px-6 py-4 flex items-center gap-3">
+      <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#C93A1D] border-t-transparent" />
+      <span className="text-xs font-semibold text-[#4A2521]">Loading...</span>
+    </div>
   </div>
 );
 

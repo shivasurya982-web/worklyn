@@ -8,7 +8,7 @@ import {
   ChevronDown,
   LayoutGrid,
   Trash2,
-  Download
+  Download,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
@@ -76,30 +76,35 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 bg-white/95 backdrop-blur-md border-b border-slate-200/80 ${
-        scrolled ? 'shadow-xs' : ''
-      }`}>
-        <div className="container-responsive h-16 sm:h-18 flex items-center justify-between gap-4">
-
-          <div className="flex items-center gap-6">
-            <Link to="/" className="flex items-center gap-2 group">
-               <img
-                 src="/logo.png"
-                 alt="Worklyn Logo"
-                 className="h-8 sm:h-10 w-auto object-contain transition-transform group-hover:scale-105"
-               />
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-shadow duration-200 wl-glass !rounded-none !border-x-0 !border-t-0 pt-[env(safe-area-inset-top,0px)] ${
+          scrolled ? 'shadow-sm' : 'shadow-xs'
+        }`}
+      >
+        <div className="container-responsive h-16 sm:h-[72px] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-4 min-w-0">
+            <Link
+              to="/"
+              className="flex items-center gap-2 min-h-[44px] px-1 rounded-full group wl-press"
+            >
+              <img
+                src="/logo.png"
+                alt="Worklyn Logo"
+                className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+              />
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Install App Button for Desktop & Mobile Header */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Install App Button */}
             {!isInstalled && (
               <button
+                type="button"
                 onClick={installApp}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200/80 text-orange-700 text-xs font-bold hover:bg-orange-100 transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 sm:px-4 rounded-full bg-white/60 border border-white/85 text-text-primary text-xs font-semibold hover:bg-white/85 transition-transform duration-[120ms] active:scale-[0.97] shadow-xs cursor-pointer"
                 title="Install Worklyn App"
               >
-                <Download className="w-4 h-4 text-orange-600" />
+                <Download className="w-4 h-4 text-accent-main shrink-0" />
                 <span className="hidden sm:inline">Install App</span>
               </button>
             )}
@@ -108,76 +113,108 @@ const Navbar = () => {
               <>
                 <div className="relative" ref={notifRef}>
                   <button
+                    type="button"
                     onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
-                    className="p-2 rounded-xl hover:bg-slate-100 text-slate-600 relative transition-colors cursor-pointer border border-transparent hover:border-slate-200"
+                    aria-label="Open notifications"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/55 hover:bg-white/85 text-text-primary relative transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer border border-white/80 shadow-xs"
                   >
-                    <Bell className="w-5 h-5 text-slate-700" />
+                    <Bell className="w-5 h-5" />
                     {unreadCount > 0 && (
-                      <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 rounded-full text-[9px] text-white font-bold flex items-center justify-center border-2 border-white">
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-accent-main rounded-full text-[10px] text-white font-bold flex items-center justify-center border-2 border-white">
                         {unreadCount > 9 ? '9+' : unreadCount}
                       </span>
                     )}
                   </button>
 
                   {notifDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50">
-                      <div className="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">Notifications</h3>
-                        <button onClick={markAllAsRead} className="text-[10px] text-orange-600 font-bold hover:underline uppercase cursor-pointer">Mark All Read</button>
+                    <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-80 wl-glass-elevated overflow-hidden z-50 animate-slide-up-fade">
+                      <div className="p-3.5 border-b border-white/60 flex items-center justify-between bg-white/40">
+                        <h3 className="text-xs font-bold text-text-primary">Notifications</h3>
+                        <button
+                          type="button"
+                          onClick={markAllAsRead}
+                          className="min-h-[36px] px-2.5 rounded-full text-xs text-accent-main font-semibold hover:bg-white/60 cursor-pointer"
+                        >
+                          Mark all read
+                        </button>
                       </div>
-                      <div className="max-h-80 overflow-y-auto custom-scrollbar p-2">
+                      <div className="max-h-80 overflow-y-auto custom-scrollbar p-2 space-y-1">
                         {notifications.length > 0 ? (
                           notifications.map((n) => (
-                            <div key={n._id} className="p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer group">
+                            <div
+                              key={n._id}
+                              className="p-3 rounded-[18px] hover:bg-white/55 transition-colors group"
+                            >
                               <div className="flex justify-between items-start gap-2">
-                                <p className="text-[11px] font-semibold text-slate-800 line-clamp-2">{n.message}</p>
-                                <button onClick={(e) => handleDeleteNotification(e, n._id)} className="p-1 opacity-0 group-hover:opacity-100 text-red-500 hover:bg-red-50 rounded">
-                                  <Trash2 className="w-3 h-3" />
+                                <p className="text-xs font-medium text-text-primary line-clamp-2">
+                                  {n.message}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleDeleteNotification(e, n._id)}
+                                  aria-label="Delete notification"
+                                  className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-text-muted hover:text-[#B42318] hover:bg-red-50/80 shrink-0 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
-                              <span className="text-[9px] text-slate-400 mt-1 block font-medium">{new Date(n.createdAt).toLocaleTimeString()}</span>
+                              <span className="text-[11px] text-text-muted mt-1 block">
+                                {new Date(n.createdAt).toLocaleTimeString()}
+                              </span>
                             </div>
                           ))
                         ) : (
-                          <p className="py-6 text-center text-[10px] text-slate-400 uppercase font-bold">No new messages</p>
+                          <p className="py-6 text-center text-xs text-text-muted font-medium">
+                            No new notifications
+                          </p>
                         )}
                       </div>
                     </div>
                   )}
                 </div>
 
-                <div className="hidden sm:block relative" ref={dropdownRef}>
+                <div className="hidden tablet:block relative" ref={dropdownRef}>
                   <button
+                    type="button"
                     onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                    className="flex items-center gap-2 p-1 rounded-full bg-slate-100 hover:bg-slate-200/80 transition-colors border border-slate-200/80 cursor-pointer"
+                    aria-label="Open account menu"
+                    className="flex items-center gap-2 min-h-[44px] pl-1.5 pr-3 py-1 rounded-full bg-white/55 hover:bg-white/85 transition-transform duration-[120ms] active:scale-[0.97] border border-white/80 cursor-pointer shadow-xs"
                   >
                     <img
                       src={getImageUrl(user?.avatar, DEFAULT_AVATAR(user?.name || 'U'))}
                       alt={user?.name || 'User'}
                       onError={(e) => handleImageError(e, DEFAULT_AVATAR(user?.name || 'U'))}
-                      className="w-8 h-8 rounded-full object-cover border border-slate-300"
+                      className="w-8 h-8 rounded-full object-cover border border-white"
                     />
-                    <ChevronDown className="w-4 h-4 text-slate-500 mr-1" />
+                    <ChevronDown className="w-4 h-4 text-text-secondary" />
                   </button>
 
                   {profileDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl p-1.5 shadow-xl border border-slate-200 z-50">
-                      <Link to={getDashboardPath()} className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-700 hover:text-orange-600 hover:bg-orange-50/60 rounded-xl transition-all">
-                        <LayoutGrid className="w-4 h-4" /> {getDashboardLabel()}
+                    <div className="absolute right-0 mt-2 w-52 wl-glass-elevated p-2 z-50 animate-slide-up-fade space-y-1">
+                      <Link
+                        to={getDashboardPath()}
+                        className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold text-text-primary hover:text-accent-main hover:bg-white/60 rounded-full transition-colors"
+                      >
+                        <LayoutGrid className="w-4 h-4 text-accent-main" /> {getDashboardLabel()}
                       </Link>
                       {!isInstalled && (
                         <button
+                          type="button"
                           onClick={() => {
                             setProfileDropdownOpen(false);
                             installApp();
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-700 hover:text-orange-600 hover:bg-orange-50/60 rounded-xl transition-all cursor-pointer"
+                          className="w-full flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold text-text-primary hover:text-accent-main hover:bg-white/60 rounded-full transition-colors cursor-pointer"
                         >
-                          <Download className="w-4 h-4 text-orange-600" /> Install App
+                          <Download className="w-4 h-4 text-accent-main" /> Install App
                         </button>
                       )}
-                      <button onClick={logout} className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 rounded-xl transition-all cursor-pointer">
-                        <LogOut className="w-4 h-4" /> Logout
+                      <button
+                        type="button"
+                        onClick={logout}
+                        className="w-full flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold text-[#B42318] hover:bg-red-50/80 rounded-full transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4" /> Sign Out
                       </button>
                     </div>
                   )}
@@ -186,52 +223,105 @@ const Navbar = () => {
             ) : (
               <div className="flex items-center gap-2">
                 <Link to="/login">
-                  <PremiumButton variant="outline" size="sm" className="flex">Login</PremiumButton>
+                  <PremiumButton variant="outline" size="sm">
+                    Login
+                  </PremiumButton>
                 </Link>
-                <Link to="/register/customer">
-                  <PremiumButton variant="gold" size="sm">Register</PremiumButton>
+                <Link to="/register/customer" className="hidden xs:inline-flex">
+                  <PremiumButton variant="gold" size="sm">
+                    Register
+                  </PremiumButton>
                 </Link>
               </div>
             )}
 
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors border border-slate-200 cursor-pointer"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="tablet:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-text-primary bg-white/55 hover:bg-white/85 transition-transform duration-[120ms] active:scale-[0.97] border border-white/80 cursor-pointer shadow-xs"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
-      </nav>
+      </header>
 
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
-          <div className="absolute top-0 right-0 bottom-0 w-4/5 max-w-sm bg-white border-l border-slate-200 p-6 flex flex-col shadow-2xl animate-fade-in">
-            <div className="flex justify-between items-center mb-8">
-              <span className="font-sora font-bold text-lg text-slate-900">Menu</span>
-              <button onClick={() => setMobileMenuOpen(false)} className="p-2 bg-slate-100 rounded-xl text-slate-700"><X className="w-5 h-5" /></button>
+        <div className="fixed inset-0 z-[60] tablet:hidden">
+          <div
+            className="absolute inset-0 bg-[#2A1517]/30 backdrop-blur-xs"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="absolute top-0 right-0 bottom-0 w-4/5 max-w-sm wl-glass-elevated !rounded-r-none !rounded-l-[28px] p-6 flex flex-col animate-fade-in pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]">
+            <div className="flex justify-between items-center mb-6">
+              <span className="font-bold text-lg text-text-primary">Menu</span>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close menu"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center bg-white/65 rounded-full text-text-primary border border-white/80 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <div className="flex-1 space-y-3">
-              {isAuthenticated && (
-                <Link to={getDashboardPath()} className="flex items-center gap-3 p-3.5 bg-orange-50/80 rounded-xl text-sm font-bold text-orange-700 hover:bg-orange-100">
-                  <LayoutGrid className="w-5 h-5 text-orange-600" /> {getDashboardLabel()}
+            <div className="flex-1 space-y-2.5">
+              {isAuthenticated ? (
+                <Link
+                  to={getDashboardPath()}
+                  className="flex items-center gap-3 min-h-[48px] px-4 py-3 bg-white/65 rounded-full text-sm font-semibold text-text-primary hover:bg-white/90 border border-white/80"
+                >
+                  <LayoutGrid className="w-5 h-5 text-accent-main" /> {getDashboardLabel()}
                 </Link>
+              ) : (
+                <>
+                  <Link
+                    to="/search"
+                    className="flex items-center gap-3 min-h-[48px] px-4 py-3 bg-white/65 rounded-full text-sm font-semibold text-text-primary hover:bg-white/90 border border-white/80"
+                  >
+                    Find Workers
+                  </Link>
+                  <Link
+                    to="/login"
+                    className="flex items-center gap-3 min-h-[48px] px-4 py-3 bg-white/65 rounded-full text-sm font-semibold text-text-primary hover:bg-white/90 border border-white/80"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    to="/register/customer"
+                    className="flex items-center gap-3 min-h-[48px] px-4 py-3 bg-accent-main text-white rounded-full text-sm font-semibold"
+                  >
+                    Register as Customer
+                  </Link>
+                  <Link
+                    to="/register/worker"
+                    className="flex items-center gap-3 min-h-[48px] px-4 py-3 bg-white/65 rounded-full text-sm font-semibold text-text-primary hover:bg-white/90 border border-white/80"
+                  >
+                    Register as Worker
+                  </Link>
+                </>
               )}
+
               {!isInstalled && (
                 <button
+                  type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     installApp();
                   }}
-                  className="w-full flex items-center gap-3 p-3.5 bg-orange-50 rounded-xl text-sm font-bold text-orange-700 hover:bg-orange-100 cursor-pointer"
+                  className="w-full flex items-center gap-3 min-h-[48px] px-4 py-3 bg-white/65 rounded-full text-sm font-semibold text-text-primary hover:bg-white/90 border border-white/80 cursor-pointer"
                 >
-                  <Download className="w-5 h-5 text-orange-600" /> Install App
+                  <Download className="w-5 h-5 text-accent-main" /> Install App
                 </button>
               )}
+
               {isAuthenticated && (
-                <button onClick={logout} className="w-full flex items-center gap-3 p-3.5 bg-red-50 rounded-xl text-sm font-bold text-red-600 hover:bg-red-100">
-                  <LogOut className="w-5 h-5" /> Logout
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="w-full flex items-center gap-3 min-h-[48px] px-4 py-3 bg-red-50/90 rounded-full text-sm font-semibold text-[#B42318] hover:bg-red-100 border border-red-200 cursor-pointer"
+                >
+                  <LogOut className="w-5 h-5" /> Sign Out
                 </button>
               )}
             </div>

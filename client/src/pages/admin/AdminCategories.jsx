@@ -4,6 +4,8 @@ import GlassCard from '../../components/common/GlassCard';
 import FloatingInput from '../../components/common/FloatingInput';
 import PremiumButton from '../../components/common/PremiumButton';
 import Modal from '../../components/common/Modal';
+import EmptyState from '../../components/common/EmptyState';
+import { SkeletonCard } from '../../components/common/Skeleton';
 import { useNotification } from '../../context/NotificationContext';
 import { Plus, Trash2, Edit, Grid } from 'lucide-react';
 import API from '../../services/api';
@@ -98,52 +100,52 @@ const AdminCategories = () => {
       title="Service Categories"
       subtitle="Manage the types of services available on the website"
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         <div className="flex justify-end">
-          <PremiumButton
-            variant="gold"
-            size="md"
-            icon={Plus}
-            onClick={handleOpenAddModal}
-            className="px-6 font-black"
-          >
-            ADD NEW CATEGORY
+          <PremiumButton variant="gold" size="md" icon={Plus} onClick={handleOpenAddModal}>
+            Add New Category
           </PremiumButton>
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map((i) => (
+              <SkeletonCard key={i} />
+            ))}
           </div>
         ) : categories.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {categories.map((cat) => (
-              <GlassCard key={cat._id} goldBorder className="flex flex-col justify-between h-full p-6 !bg-white/80 border border-white/60 shadow-xs group">
-                <div className="flex items-center justify-between mb-6">
+              <GlassCard key={cat._id} goldBorder className="flex flex-col justify-between h-full p-6 group">
+                <div className="flex items-start justify-between gap-2 mb-5">
                   <div className="min-w-0">
-                    <h4 className="font-sora font-black text-base text-text-primary truncate pr-2 uppercase tracking-tight group-hover:text-accent-main transition-colors">
+                    <h4 className="font-bold text-base text-text-primary truncate group-hover:text-accent-main transition-colors">
                       {cat.name}
                     </h4>
-                    <p className="text-[9px] font-bold text-text-muted uppercase tracking-wider mt-0.5">Service Type</p>
+                    <p className="text-xs font-medium text-text-muted mt-0.5">Service Type</p>
                   </div>
-                  <div className="bg-orange-50/80 px-3 py-1 rounded-lg border border-orange-100/80 shrink-0">
-                    <span className="text-[10px] font-black text-accent-main uppercase tracking-tight">
+                  <div className="bg-white/65 px-3 py-1 rounded-full border border-white/85 shrink-0">
+                    <span className="text-xs font-bold text-accent-main">
                       {cat.workerCount || 0} Workers
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-100">
+                <div className="flex items-center justify-end gap-2 pt-4 border-t border-white/60">
                   <button
+                    type="button"
                     onClick={() => handleOpenEditModal(cat)}
-                    className="p-2.5 rounded-xl bg-orange-50/80 hover:bg-orange-100 text-accent-main transition-all border border-orange-100/80 cursor-pointer"
+                    aria-label={`Edit ${cat.name}`}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/65 hover:bg-white/90 text-accent-main transition-transform duration-[120ms] active:scale-[0.97] border border-white/85 cursor-pointer"
                     title="Edit Category"
                   >
                     <Edit className="w-4 h-4" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleDeleteCategory(cat._id)}
-                    className="p-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition-all border border-red-200 cursor-pointer"
+                    aria-label={`Delete ${cat.name}`}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-red-50/85 hover:bg-red-100 text-[#B42318] transition-transform duration-[120ms] active:scale-[0.97] border border-red-200 cursor-pointer"
                     title="Delete Category"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -153,12 +155,11 @@ const AdminCategories = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 bg-white/60 rounded-[2.5rem] border-2 border-dashed border-gray-200">
-             <div className="w-16 h-16 bg-orange-50/80 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-orange-100/80">
-                <Grid className="w-8 h-8 text-accent-main" />
-             </div>
-             <p className="text-xs font-bold text-text-muted uppercase tracking-wider">NO CATEGORIES FOUND.</p>
-          </div>
+          <EmptyState
+            icon={Grid}
+            title="No categories found"
+            description="Create a service category to organize your professionals."
+          />
         )}
       </div>
 
@@ -167,22 +168,24 @@ const AdminCategories = () => {
         <Modal
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
-          title={editingCategory ? 'EDIT CATEGORY' : 'NEW CATEGORY'}
+          title={editingCategory ? 'Edit Category' : 'New Category'}
         >
-          <form onSubmit={handleSubmit} className="space-y-6 pt-2">
-            <div className="bg-orange-50/60 p-6 rounded-2xl border border-orange-100/80">
-               <FloatingInput
+          <form onSubmit={handleSubmit} className="space-y-5 pt-1">
+            <div className="bg-white/45 p-5 rounded-[20px] border border-white/75">
+              <FloatingInput
                 id="name"
-                label="CATEGORY NAME"
+                label="Category Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
               />
-              <p className="text-[10px] font-bold text-text-muted mt-3 uppercase tracking-wider px-1 italic">Enter the main name for this category.</p>
+              <p className="text-xs font-medium text-text-muted mt-3 px-1 italic">
+                Enter the main name for this category.
+              </p>
             </div>
 
-            <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={formLoading} className="py-4 font-black">
-              {editingCategory ? 'SAVE CHANGES' : 'CREATE CATEGORY'}
+            <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={formLoading}>
+              {editingCategory ? 'Save Changes' : 'Create Category'}
             </PremiumButton>
           </form>
         </Modal>

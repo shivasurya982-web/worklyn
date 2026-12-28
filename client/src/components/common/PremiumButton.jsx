@@ -2,8 +2,8 @@ import React from 'react';
 
 const PremiumButton = ({
   children,
-  variant = 'gold', // 'gold' | 'black' | 'ai' | 'outline' | 'danger' | 'ghost' | 'glass'
-  size = 'md',      // 'xs' | 'sm' | 'md' | 'lg'
+  variant = 'gold', // 'gold' | 'primary' | 'black' | 'ai' | 'outline' | 'danger' | 'ghost' | 'glass'
+  size = 'md', // 'xs' | 'sm' | 'md' | 'lg'
   icon: Icon,
   loading = false,
   fullWidth = false,
@@ -11,26 +11,27 @@ const PremiumButton = ({
   ...props
 }) => {
   const base =
-    'inline-flex items-center justify-center font-sora font-bold transition-all duration-200 ' +
-    'active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none ' +
-    'focus:outline-none touch-manipulation select-none tracking-wider uppercase cursor-pointer rounded-xl';
+    'inline-flex items-center justify-center font-semibold rounded-full ' +
+    'transition-[transform,opacity,background-color,border-color] duration-[120ms] ease-out ' +
+    'active:scale-[0.97] disabled:opacity-45 disabled:pointer-events-none ' +
+    'touch-manipulation select-none cursor-pointer min-h-[44px]';
 
   const variants = {
-    gold:    'bg-orange-600 text-white shadow-xs border border-orange-600 hover:bg-orange-700 hover:border-orange-700',
-    primary: 'bg-orange-600 text-white shadow-xs border border-orange-600 hover:bg-orange-700 hover:border-orange-700',
-    black:   'bg-slate-900 text-white shadow-xs border border-slate-900 hover:bg-slate-800',
-    ai:      'bg-orange-600 text-white shadow-xs border border-orange-600 hover:bg-orange-700',
-    outline: 'bg-white border border-slate-200 text-slate-800 shadow-xs hover:bg-orange-50 hover:border-orange-300 hover:text-orange-600',
-    danger:  'bg-red-50 border border-red-200 text-red-600 hover:bg-red-600 hover:text-white',
-    ghost:   'bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100',
-    glass:   'bg-orange-50 border border-orange-200 text-orange-700 hover:bg-orange-100 shadow-xs',
+    gold: 'bg-[#C93A1D] text-white border border-[#C93A1D] hover:bg-[#AE3017] hover:border-[#AE3017] shadow-orange',
+    primary: 'bg-[#C93A1D] text-white border border-[#C93A1D] hover:bg-[#AE3017] hover:border-[#AE3017] shadow-orange',
+    ai: 'bg-[#C93A1D] text-white border border-[#C93A1D] hover:bg-[#AE3017] hover:border-[#AE3017] shadow-orange',
+    black: 'bg-[#2A1517] text-white border border-[#2A1517] hover:bg-[#4A2521] hover:border-[#4A2521] shadow-sm',
+    outline: 'bg-white/55 border border-white/80 text-[#2A1517] hover:bg-white/75 shadow-xs',
+    glass: 'bg-white/50 border border-white/80 text-[#2A1517] hover:bg-white/75 shadow-xs',
+    danger: 'bg-red-50/85 border border-red-300/80 text-[#B42318] hover:bg-[#B42318] hover:text-white hover:border-[#B42318] shadow-xs',
+    ghost: 'bg-transparent text-[#4A2521] hover:text-[#2A1517] hover:bg-white/45 border border-transparent',
   };
 
   const sizes = {
-    xs: 'px-3 py-1.5 text-[10px] gap-1.5 min-h-[32px]',
-    sm: 'px-4 py-2 text-xs gap-2 min-h-[38px]',
-    md: 'px-6 py-2.5 text-xs gap-2.5 min-h-[44px]',
-    lg: 'px-8 py-3.5 text-xs gap-3 min-h-[50px]',
+    xs: 'px-3.5 py-2 text-xs gap-1.5',
+    sm: 'px-4 py-2 text-xs gap-2',
+    md: 'px-6 py-2.5 text-sm gap-2',
+    lg: 'px-7 py-3 text-sm gap-2.5',
   };
 
   return (
@@ -42,9 +43,12 @@ const PremiumButton = ({
       {...props}
     >
       {loading ? (
-        <span className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
+        <span
+          aria-hidden="true"
+          className="inline-block animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent shrink-0"
+        />
       ) : Icon ? (
-        <Icon className="w-4 h-4 shrink-0" />
+        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
       ) : null}
       <span className="truncate">{children}</span>
     </button>

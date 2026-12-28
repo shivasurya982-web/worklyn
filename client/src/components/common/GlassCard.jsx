@@ -1,16 +1,24 @@
 import React from 'react';
 
-const GlassCard = ({ children, className = '', hover = true, goldBorder = false, orangeBorder = false, ...props }) => {
+const GlassCard = ({
+  children,
+  className = '',
+  hover = true,
+  goldBorder = false,
+  orangeBorder = false,
+  ...props
+}) => {
+  const accentRing =
+    goldBorder || orangeBorder ? 'ring-1 ring-[#C93A1D]/15' : '';
+
   return (
     <div
-      className={`bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs relative overflow-hidden transition-all ${
-        hover ? 'hover:shadow-md hover:border-slate-300' : ''
-      } ${className}`}
+      className={`wl-glass p-6 sm:p-7 overflow-hidden ${
+        hover ? 'wl-card-interactive' : ''
+      } ${accentRing} ${className}`}
       {...props}
     >
-      <div className="relative z-10">
-        {children}
-      </div>
+      <div className="relative z-10">{children}</div>
     </div>
   );
 };

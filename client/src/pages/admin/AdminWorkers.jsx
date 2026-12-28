@@ -1,12 +1,14 @@
 import { getImageUrl, handleImageError, DEFAULT_AVATAR } from '../../utils/imageUtils';
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import GlassCard from '../../components/common/GlassCard';
 import Badge from '../../components/common/Badge';
 import PremiumButton from '../../components/common/PremiumButton';
 import Modal from '../../components/common/Modal';
+import DataTable from '../../components/common/Table';
+import EmptyState from '../../components/common/EmptyState';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { useNotification } from '../../context/NotificationContext';
-import { ShieldAlert, Trash2, CheckCircle, XCircle, Eye, RefreshCw, Users, AlertCircle, Download } from 'lucide-react';
+import { ShieldAlert, Trash2, CheckCircle, XCircle, Eye, RefreshCw, Users, Download } from 'lucide-react';
 import API from '../../services/api';
 
 const AdminWorkers = () => {
@@ -107,14 +109,145 @@ const AdminWorkers = () => {
     }
   };
 
+  const columns = [
+    {
+      key: 'worker',
+      header: 'Worker',
+      render: (worker) => (
+        <div className="flex items-center gap-3 min-w-0">
+          <img
+            src={getImageUrl(worker.avatar, DEFAULT_AVATAR(worker.name))}
+            onError={(e) => handleImageError(e, DEFAULT_AVATAR(worker.name))}
+            alt={worker.name}
+            className="w-11 h-11 rounded-2xl object-cover border border-white/85 shadow-xs shrink-0"
+          />
+          <div className="min-w-0 text-left">
+            <p className="font-bold text-text-primary truncate">{worker.name}</p>
+            <p className="text-xs text-text-muted truncate">{worker.email}</p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'profession',
+      header: 'Profession',
+      render: (worker) => (
+        <div className="flex flex-col items-end tablet:items-start">
+          <span className="font-semibold text-accent-main text-xs">{worker.profession}</span>
+          <span className="text-xs text-text-muted">{worker.experience} Yrs Exp</span>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      render: (worker) => (
+        <div className="flex flex-wrap gap-1.5 justify-end tablet:justify-start">
+          <Badge
+            variant={
+              worker.approvalStatus === 'approved'
+                ? 'success'
+                : worker.approvalStatus === 'suspended' || worker.approvalStatus === 'rejected'
+                ? 'danger'
+                : 'warning'
+            }
+            size="xs"
+            className="capitalize"
+          >
+            {worker.approvalStatus}
+          </Badge>
+          {worker.isVerified && (
+            <Badge variant="verified" size="xs">
+              Verified
+            </Badge>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (worker) => (
+        <div className="flex items-center gap-2 flex-wrap justify-end tablet:justify-start">
+          <PremiumButton
+            type="button"
+            variant="outline"
+            size="xs"
+            icon={Eye}
+            onClick={() => setSelectedWorker(worker)}
+          >
+            View Details
+          </PremiumButton>
+
+          {worker.approvalStatus === 'pending' && (
+            <>
+              <PremiumButton
+                type="button"
+                variant="danger"
+                size="xs"
+                icon={XCircle}
+                onClick={() => handleRejectWorker(worker._id)}
+              >
+                Reject
+              </PremiumButton>
+              <PremiumButton
+                type="button"
+                variant="gold"
+                size="xs"
+                icon={CheckCircle}
+                onClick={() => handleApproveWorker(worker._id)}
+              >
+                Approve
+              </PremiumButton>
+            </>
+          )}
+
+          {worker.approvalStatus === 'approved' && (
+            <PremiumButton
+              type="button"
+              variant="outline"
+              size="xs"
+              icon={ShieldAlert}
+              onClick={() => handleToggleSuspendWorker(worker._id, worker.approvalStatus)}
+            >
+              Suspend
+            </PremiumButton>
+          )}
+
+          {worker.approvalStatus === 'suspended' && (
+            <PremiumButton
+              type="button"
+              variant="gold"
+              size="xs"
+              icon={CheckCircle}
+              onClick={() => handleToggleSuspendWorker(worker._id, worker.approvalStatus)}
+            >
+              Activate
+            </PremiumButton>
+          )}
+
+          <PremiumButton
+            type="button"
+            variant="danger"
+            size="xs"
+            icon={Trash2}
+            onClick={() => handleDeleteWorker(worker._id)}
+          >
+            Delete
+          </PremiumButton>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <DashboardLayout
       title="Manage Workers"
       subtitle="View, approve, and manage all service workers"
     >
       {/* Filter Tabs */}
-      <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 custom-scrollbar">
+      <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           {[
             { id: 'all', label: 'All Workers' },
             { id: 'pending', label: 'Pending Approval' },
@@ -124,11 +257,12 @@ const AdminWorkers = () => {
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setFilterStatus(tab.id)}
-              className={`px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
+              className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer border ${
                 filterStatus === tab.id
-                  ? 'bg-accent-main text-white shadow-xs'
-                  : 'bg-white text-text-muted hover:text-text-primary border border-gray-200'
+                  ? 'bg-accent-main text-white border-accent-main shadow-xs'
+                  : 'bg-white/60 text-text-secondary border-white/85 hover:bg-white/85 hover:text-text-primary'
               }`}
             >
               {tab.label}
@@ -136,146 +270,33 @@ const AdminWorkers = () => {
           ))}
         </div>
 
-        <button
+        <PremiumButton
+          type="button"
+          variant="outline"
+          size="sm"
+          icon={RefreshCw}
           onClick={fetchWorkers}
-          className="p-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-[10px] font-black text-text-primary flex items-center gap-2 shrink-0 shadow-xs uppercase tracking-wider cursor-pointer"
+          className={loading ? '[&_svg]:animate-spin' : ''}
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-accent-main ${loading ? 'animate-spin' : ''}`} /> Refresh
-        </button>
+          Refresh
+        </PremiumButton>
       </div>
 
-      {/* Worker List */}
+      {/* Worker List / Table */}
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" />
-        </div>
-      ) : workers.length > 0 ? (
-        <div className="space-y-4">
-          {workers.map((worker) => (
-            <GlassCard key={worker._id} hover={false} className="p-6 !bg-white/80 border border-white/60 shadow-xs group">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                {/* Info */}
-                <div className="flex items-center gap-4">
-                  <img
-                    src={getImageUrl(worker.avatar, DEFAULT_AVATAR(worker.name))} onError={(e) => handleImageError(e, DEFAULT_AVATAR(worker.name))}
-                    alt={worker.name}
-                    className="w-16 h-16 rounded-2xl object-cover border-2 border-accent-main shadow-xs"
-                  />
-                  <div className="min-w-0">
-                    <h4 className="font-sora font-black text-lg text-text-primary flex items-center gap-2 uppercase tracking-tight flex-wrap">
-                      {worker.name}
-                      <Badge
-                        variant={
-                          worker.approvalStatus === 'approved'
-                            ? 'success'
-                            : worker.approvalStatus === 'suspended'
-                            ? 'danger'
-                            : worker.approvalStatus === 'rejected'
-                            ? 'danger'
-                            : 'warning'
-                        }
-                        size="xs"
-                        className="font-black uppercase"
-                      >
-                        {worker.approvalStatus}
-                      </Badge>
-                      {worker.isVerified && (
-                        <Badge variant="verified" size="xs">
-                          Verified
-                        </Badge>
-                      )}
-                    </h4>
-                    <div className="flex flex-wrap items-center gap-3 mt-2">
-                      <p className="text-[10px] font-bold text-accent-main uppercase tracking-wider bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">
-                        {worker.profession}
-                      </p>
-                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                        Exp: {worker.experience} Years
-                      </p>
-                    </div>
-                    <p className="text-[10px] text-text-muted font-bold mt-2 uppercase tracking-wider">
-                      Email: {worker.email} | Phone: {worker.phone || 'N/A'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Control Action Buttons */}
-                <div className="flex items-center gap-2 flex-wrap shrink-0 self-end lg:self-center">
-                  <button
-                    onClick={() => setSelectedWorker(worker)}
-                    className="px-4 py-2.5 rounded-xl bg-white hover:bg-gray-100 text-[10px] font-black text-text-primary flex items-center gap-2 uppercase tracking-wider shadow-xs border border-gray-200 cursor-pointer"
-                  >
-                    <Eye className="w-4 h-4 text-accent-main" /> View Details
-                  </button>
-
-                  {worker.approvalStatus === 'pending' && (
-                    <>
-                      <PremiumButton
-                        variant="danger"
-                        size="sm"
-                        icon={XCircle}
-                        onClick={() => handleRejectWorker(worker._id)}
-                        className="!rounded-xl px-4"
-                      >
-                        Reject
-                      </PremiumButton>
-                      <PremiumButton
-                        variant="gold"
-                        size="sm"
-                        icon={CheckCircle}
-                        onClick={() => handleApproveWorker(worker._id)}
-                        className="!rounded-xl px-6"
-                      >
-                        Approve
-                      </PremiumButton>
-                    </>
-                  )}
-
-                  {worker.approvalStatus === 'approved' && (
-                    <PremiumButton
-                      variant="outline"
-                      size="sm"
-                      icon={ShieldAlert}
-                      onClick={() => handleToggleSuspendWorker(worker._id, worker.approvalStatus)}
-                      className="!rounded-xl px-4"
-                    >
-                      Suspend
-                    </PremiumButton>
-                  )}
-
-                  {worker.approvalStatus === 'suspended' && (
-                    <PremiumButton
-                      variant="gold"
-                      size="sm"
-                      icon={CheckCircle}
-                      onClick={() => handleToggleSuspendWorker(worker._id, worker.approvalStatus)}
-                      className="!rounded-xl px-6"
-                    >
-                      Activate
-                    </PremiumButton>
-                  )}
-
-                  <PremiumButton
-                    variant="danger"
-                    size="sm"
-                    icon={Trash2}
-                    onClick={() => handleDeleteWorker(worker._id)}
-                    className="!rounded-xl px-4"
-                  >
-                    Delete
-                  </PremiumButton>
-                </div>
-              </div>
-            </GlassCard>
-          ))}
-        </div>
+        <SkeletonList count={4} />
       ) : (
-        <div className="text-center py-20 bg-white/60 rounded-[2.5rem] border-2 border-dashed border-gray-200">
-           <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-orange-100">
-              <Users className="w-8 h-8 text-accent-main" />
-           </div>
-           <p className="text-xs font-bold text-text-muted uppercase tracking-wider">NO WORKERS FOUND IN THIS LIST.</p>
-        </div>
+        <DataTable
+          columns={columns}
+          data={workers}
+          emptyState={
+            <EmptyState
+              icon={Users}
+              title="No workers found"
+              description="No workers match the selected filter status."
+            />
+          }
+        />
       )}
 
       {/* Details Modal */}
@@ -285,79 +306,101 @@ const AdminWorkers = () => {
           onClose={() => setSelectedWorker(null)}
           title={`Worker Details: ${selectedWorker.name}`}
         >
-          <div className="space-y-6 pt-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 bg-orange-50/50 rounded-2xl border border-orange-100">
-              <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">NAME</p><p className="text-xs font-bold text-text-primary uppercase">{selectedWorker.name}</p></div>
-              <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">STATUS</p><p className="text-xs font-bold text-accent-main uppercase">{selectedWorker.approvalStatus}</p></div>
-              <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">PROFESSION</p><p className="text-xs font-bold text-text-primary uppercase">{selectedWorker.profession}</p></div>
-              <div className="space-y-1">
-                <p className="text-[9px] font-black text-accent-main uppercase tracking-wider">CATEGORY</p>
-                <p className="text-xs font-bold text-text-primary uppercase">
-                  {selectedWorker.category?.name || "None"}
-                </p>
+          <div className="space-y-5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 bg-white/45 rounded-[20px] border border-white/75">
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Name</p>
+                <p className="text-sm font-bold text-text-primary">{selectedWorker.name}</p>
               </div>
-              <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">EXPERIENCE</p><p className="text-xs font-bold text-text-primary uppercase">{selectedWorker.experience} YEARS</p></div>
-              <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">PRICING</p><p className="text-xs font-bold text-accent-main uppercase">QUOTE-BASED</p></div>
-              <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">EMAIL</p><p className="text-xs font-bold text-text-primary lowercase break-all">{selectedWorker.email}</p></div>
-              <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">PHONE</p><p className="text-xs font-bold text-text-primary uppercase">{selectedWorker.phone}</p></div>
-              <div className="space-y-1 sm:col-span-2">
-                 <p className="text-[9px] font-black text-accent-main uppercase tracking-wider">ADDRESS</p>
-                 <p className="text-xs font-bold text-text-primary uppercase leading-relaxed">
-                   {selectedWorker.address?.street}, {selectedWorker.address?.city}, {selectedWorker.address?.state} , PIN: {selectedWorker.address?.zip}
-                 </p>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Status</p>
+                <p className="text-sm font-bold text-accent-main capitalize">{selectedWorker.approvalStatus}</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Profession</p>
+                <p className="text-sm font-bold text-text-primary">{selectedWorker.profession}</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Category</p>
+                <p className="text-sm font-bold text-text-primary">{selectedWorker.category?.name || 'None'}</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Experience</p>
+                <p className="text-sm font-bold text-text-primary">{selectedWorker.experience} Years</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Pricing</p>
+                <p className="text-sm font-bold text-accent-main">Quote-based</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Email</p>
+                <p className="text-sm font-bold text-text-primary break-all">{selectedWorker.email}</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Phone</p>
+                <p className="text-sm font-bold text-text-primary">{selectedWorker.phone}</p>
+              </div>
+              <div className="space-y-0.5 sm:col-span-2">
+                <p className="text-xs font-semibold text-accent-main">Address</p>
+                <p className="text-sm font-bold text-text-primary leading-relaxed">
+                  {selectedWorker.address?.street}, {selectedWorker.address?.city},{' '}
+                  {selectedWorker.address?.state}, PIN: {selectedWorker.address?.zip}
+                </p>
               </div>
             </div>
 
             {selectedWorker.description && (
-              <div className="space-y-2">
-                <span className="text-[10px] font-black text-text-primary uppercase tracking-wider block ml-1">Bio / Description:</span>
-                <p className="p-4 bg-white rounded-2xl text-xs text-text-secondary leading-relaxed font-semibold italic border border-gray-200">"{selectedWorker.description}"</p>
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-text-primary block">Bio / Description:</span>
+                <p className="p-4 bg-white/55 rounded-[18px] text-sm text-text-secondary leading-relaxed font-medium italic border border-white/80">
+                  &ldquo;{selectedWorker.description}&rdquo;
+                </p>
               </div>
             )}
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between mb-2 px-1">
-                <span className="text-[10px] font-black text-text-primary uppercase tracking-wider block">Verification Document:</span>
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-bold text-text-primary block">Verification Document:</span>
                 {selectedWorker.identityProof && (
                   <a
                     href={selectedWorker.identityProof}
                     download={`verification_${selectedWorker.name}.jpg`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[9px] font-bold text-accent-main hover:underline flex items-center gap-1 uppercase tracking-wider"
+                    className="min-h-[36px] px-2 text-xs font-semibold text-accent-main hover:underline inline-flex items-center gap-1"
                   >
                     <Download className="w-3.5 h-3.5" /> Download ID
                   </a>
                 )}
               </div>
               {selectedWorker.identityProof ? (
-                <div className="relative rounded-2xl overflow-hidden border border-gray-200 bg-white p-2">
-                   <img
+                <div className="relative rounded-[20px] overflow-hidden border border-white/85 bg-white/55 p-2">
+                  <img
                     src={getImageUrl(selectedWorker.identityProof)}
                     alt="ID Proof"
-                    className="max-h-72 w-full object-contain rounded-xl"
-                   />
+                    className="max-h-72 w-full object-contain rounded-2xl"
+                  />
                 </div>
               ) : (
-                <div className="p-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 text-center">
-                   <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">No verification image uploaded.</p>
+                <div className="p-6 bg-white/40 rounded-[20px] border border-dashed border-white/80 text-center">
+                  <p className="text-xs font-semibold text-text-muted">No verification image uploaded.</p>
                 </div>
               )}
             </div>
 
-            <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
+            <div className="pt-4 border-t border-white/60 flex flex-col sm:flex-row gap-3">
               {selectedWorker.approvalStatus === 'pending' && (
                 <>
-                  <PremiumButton variant="danger" size="lg" fullWidth onClick={() => handleRejectWorker(selectedWorker._id)} className="py-3.5 font-black">
-                    REJECT
+                  <PremiumButton variant="danger" size="lg" fullWidth onClick={() => handleRejectWorker(selectedWorker._id)}>
+                    Reject
                   </PremiumButton>
-                  <PremiumButton variant="gold" size="lg" fullWidth onClick={() => handleApproveWorker(selectedWorker._id)} className="py-3.5 font-black">
-                    APPROVE
+                  <PremiumButton variant="gold" size="lg" fullWidth onClick={() => handleApproveWorker(selectedWorker._id)}>
+                    Approve
                   </PremiumButton>
                 </>
               )}
-              <PremiumButton variant="danger" size="lg" fullWidth onClick={() => handleDeleteWorker(selectedWorker._id)} className="py-3.5 font-black">
-                DELETE ACCOUNT
+              <PremiumButton variant="danger" size="lg" fullWidth onClick={() => handleDeleteWorker(selectedWorker._id)}>
+                Delete Account
               </PremiumButton>
             </div>
           </div>

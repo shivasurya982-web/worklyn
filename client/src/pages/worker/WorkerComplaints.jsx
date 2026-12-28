@@ -4,6 +4,8 @@ import GlassCard from '../../components/common/GlassCard';
 import PremiumButton from '../../components/common/PremiumButton';
 import Badge from '../../components/common/Badge';
 import Modal from '../../components/common/Modal';
+import EmptyState from '../../components/common/EmptyState';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { useNotification } from '../../context/NotificationContext';
 import { AlertCircle, PlusCircle, CheckCircle2, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import API from '../../services/api';
@@ -76,10 +78,14 @@ const WorkerComplaints = () => {
 
   const statusVariant = (status) => {
     switch (status) {
-      case 'resolved': return 'success';
-      case 'in_review': return 'orange';
-      case 'rejected': return 'danger';
-      default: return 'warning';
+      case 'resolved':
+        return 'success';
+      case 'in_review':
+        return 'orange';
+      case 'rejected':
+        return 'danger';
+      default:
+        return 'warning';
     }
   };
 
@@ -88,108 +94,102 @@ const WorkerComplaints = () => {
       title="Help & Support"
       subtitle="Report any issues with customers or jobs to our team"
     >
-      <div className="mb-6 p-5 rounded-2xl bg-orange-50/80 border border-orange-100 flex items-start gap-3 shadow-xs">
-        <ShieldCheck className="w-5 h-5 text-accent-main shrink-0 mt-0.5" />
-        <div>
-          <p className="text-xs font-black text-text-primary uppercase tracking-wider">Support for Workers</p>
-          <p className="text-[11px] text-text-secondary mt-1 font-semibold leading-relaxed uppercase tracking-wide">If you have issues with payment or customer behavior, please let us know. Our team will look into it and help you resolve the problem.</p>
+      <GlassCard hover={false} className="mb-6 p-5 flex items-start gap-3.5">
+        <div className="w-10 h-10 rounded-2xl bg-white/65 border border-white/85 flex items-center justify-center shrink-0">
+          <ShieldCheck className="w-5 h-5 text-accent-main" />
         </div>
-      </div>
+        <div>
+          <p className="text-sm font-bold text-text-primary">Support for Workers</p>
+          <p className="text-xs text-text-secondary mt-1 font-medium leading-relaxed">
+            If you have issues with payment or customer behavior, please let us know. Our team will look into it and help you resolve the problem.
+          </p>
+        </div>
+      </GlassCard>
 
-      <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
-        <h3 className="font-sora font-black text-lg text-text-primary flex items-center gap-2 uppercase tracking-tight">
-          <AlertCircle className="w-6 h-6 text-accent-main" /> My Support Requests ({complaints.length})
+      <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <h3 className="font-bold text-lg text-text-primary flex items-center gap-2">
+          <AlertCircle className="w-5 h-5 text-accent-main" /> My Support Requests ({complaints.length})
         </h3>
         <PremiumButton
           variant="gold"
-          size="lg"
+          size="md"
           icon={PlusCircle}
           onClick={() => setModalOpen(true)}
-          className="w-full sm:w-auto px-8"
+          className="w-full sm:w-auto"
         >
           New Request
         </PremiumButton>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" />
-        </div>
+        <SkeletonList count={3} />
       ) : complaints.length > 0 ? (
         <div className="space-y-4">
           {complaints.map((c) => (
-            <GlassCard key={c._id} className="p-6 !bg-white/80 border border-white/60 space-y-4 shadow-xs relative overflow-hidden">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-gray-100 pb-4 relative z-10">
+            <GlassCard key={c._id} hover={false} className="p-5 sm:p-6 space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/60 pb-4">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h4 className="font-sora font-black text-lg text-text-primary uppercase tracking-tight truncate">{c.subject}</h4>
-                    <Badge variant="orange" size="xs" className="!rounded-lg px-3 py-0.5 font-bold text-[9px]">
-                      {c.category.toUpperCase()}
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h4 className="font-bold text-base sm:text-lg text-text-primary truncate">
+                      {c.subject}
+                    </h4>
+                    <Badge variant="orange" size="xs">
+                      {c.category}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-3 mt-2">
-                    <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
-                       <Clock className="w-3.5 h-3.5 text-accent-main" /> Sent on {new Date(c.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
+                  <p className="text-xs font-medium text-text-muted flex items-center gap-1.5 mt-1.5">
+                    <Clock className="w-3.5 h-3.5 text-accent-main" /> Sent on{' '}
+                    {new Date(c.createdAt).toLocaleDateString()}
+                  </p>
                 </div>
 
                 <div className="shrink-0">
-                  <Badge variant={statusVariant(c.status)} className="!rounded-xl px-4 py-1.5 font-bold uppercase text-[10px]">
+                  <Badge variant={statusVariant(c.status)} className="capitalize">
                     {c.status.replace(/_/g, ' ')}
                   </Badge>
                 </div>
               </div>
 
-              <div className="bg-orange-50/50 p-4 rounded-2xl border border-orange-100/60 relative">
-                 <p className="text-xs text-text-secondary leading-relaxed font-semibold italic">
-                    "{c.description}"
-                 </p>
+              <div className="bg-white/45 p-4 rounded-[18px] border border-white/75">
+                <p className="text-sm text-text-secondary leading-relaxed font-medium italic">
+                  &ldquo;{c.description}&rdquo;
+                </p>
               </div>
 
               {c.resolutionNotes && (
-                <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 animate-fade-in">
-                  <span className="font-bold text-emerald-700 block mb-1 uppercase tracking-wider flex items-center gap-1.5 text-[10px]">
+                <div className="p-4 bg-emerald-600/10 rounded-[18px] border border-emerald-600/25 animate-fade-in">
+                  <span className="font-bold text-[#147A4B] mb-1 flex items-center gap-1.5 text-xs">
                     <CheckCircle2 className="w-4 h-4" /> Support Response:
                   </span>
-                  <p className="text-xs text-text-primary font-bold">{c.resolutionNotes}</p>
+                  <p className="text-sm text-text-primary font-semibold">{c.resolutionNotes}</p>
                 </div>
               )}
             </GlassCard>
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 bg-white/60 rounded-[2.5rem] border-2 border-dashed border-gray-200">
-           <div className="w-16 h-16 rounded-2xl bg-orange-50 text-accent-main flex items-center justify-center mx-auto mb-4 border border-orange-100">
-              <Sparkles className="w-8 h-8" />
-           </div>
-           <h3 className="font-sora font-black text-xl text-text-primary uppercase tracking-tight">No Reports Yet</h3>
-           <p className="max-w-xs mx-auto text-xs font-semibold text-text-muted uppercase tracking-wider mt-2 leading-relaxed">You haven't reported any issues yet. We're here to help if you need us.</p>
-           <PremiumButton
-             variant="gold"
-             size="lg"
-             className="mt-8 px-10"
-             onClick={() => setModalOpen(true)}
-           >
-             Create Support Request
-           </PremiumButton>
-        </div>
+        <EmptyState
+          icon={Sparkles}
+          title="No reports yet"
+          description="You haven't reported any issues yet. We're here to help if you need us."
+          action={
+            <PremiumButton variant="gold" size="lg" onClick={() => setModalOpen(true)}>
+              Create Support Request
+            </PremiumButton>
+          }
+        />
       )}
 
       {/* Lodge Complaint Modal */}
-      <Modal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title="SEND A REPORT TO SUPPORT"
-      >
-        <form onSubmit={handleSubmit} className="space-y-6 pt-2 pb-2">
-          <div className="space-y-4 bg-white/60 p-5 sm:p-6 rounded-2xl border border-white/60">
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">What is the problem?</label>
+      <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)} title="Send a Report to Support">
+        <form onSubmit={handleSubmit} className="space-y-5 pt-1 pb-2">
+          <div className="space-y-4 bg-white/45 p-4 sm:p-5 rounded-[22px] border border-white/75">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-accent-main block">What is the problem?</label>
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main uppercase tracking-wider"
+                className="w-full min-h-[46px] px-4 py-2.5 text-sm font-medium"
               >
                 <option value="Customer Behavior">Customer Behavior</option>
                 <option value="Payment Problem">Payment Problem</option>
@@ -199,12 +199,14 @@ const WorkerComplaints = () => {
               </select>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">Which job was this for? (Optional)</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-accent-main block">
+                Which job was this for? (Optional)
+              </label>
               <select
                 value={formData.bookingId}
                 onChange={(e) => setFormData({ ...formData, bookingId: e.target.value })}
-                className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main uppercase tracking-wider"
+                className="w-full min-h-[46px] px-4 py-2.5 text-sm font-medium"
               >
                 <option value="">-- Select a customer --</option>
                 {bookings.map((b) => (
@@ -215,33 +217,33 @@ const WorkerComplaints = () => {
               </select>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">Subject</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-accent-main block">Subject</label>
               <input
                 type="text"
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 placeholder="Short title of the issue..."
-                className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main uppercase tracking-wider placeholder:text-text-muted"
+                className="w-full min-h-[46px] px-4 py-2.5 text-sm font-medium"
                 required
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">Tell us more</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-accent-main block">Tell us more</label>
               <textarea
                 rows={4}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Explain what happened here..."
-                className="w-full bg-white border border-gray-200 rounded-2xl p-4 text-xs font-bold text-text-primary focus:outline-none focus:border-accent-main uppercase tracking-wider placeholder:text-text-muted"
+                className="w-full p-4 text-sm font-medium resize-none"
                 required
               />
             </div>
           </div>
 
-          <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={submitting} className="py-4 font-black">
-            SEND TO SUPPORT
+          <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={submitting}>
+            Send to Support
           </PremiumButton>
         </form>
       </Modal>

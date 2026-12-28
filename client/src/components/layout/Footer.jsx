@@ -21,41 +21,41 @@ const Footer = () => {
   }, []);
 
   return (
-    <footer className="bg-slate-900 text-white border-t border-slate-800 mt-20 sm:mt-28 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-8 relative z-10">
-
-        {/* Main Grid */}
-        <div className="mb-12">
-          {/* Brand */}
-          <div className="max-w-2xl">
-            <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-              <span className="font-sora font-bold text-2xl text-white tracking-tight group-hover:text-orange-400 transition-colors">
-                Worklyn
-              </span>
-            </Link>
-            <p className="text-sm text-slate-400 mb-6 leading-relaxed font-medium">
-              Worklyn connects you with trusted local service professionals for all your home, office, and maintenance needs.
-            </p>
-            <div className="flex flex-wrap gap-6 text-[11px] font-bold text-orange-400 uppercase tracking-wider">
-              <span className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                Verified Professionals
-              </span>
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-orange-400" />
-                Smart Local Matching
-              </span>
+    <footer className="mt-16 sm:mt-24 relative z-10 pb-[env(safe-area-inset-bottom,0px)]">
+      <div className="container-responsive pb-8">
+        <div className="wl-glass p-7 sm:p-10">
+          <div className="mb-8">
+            <div className="max-w-2xl">
+              <Link to="/" className="inline-flex items-center gap-2 mb-3 group">
+                <span className="font-bold text-2xl text-text-primary tracking-tight group-hover:text-accent-main transition-colors">
+                  Worklyn
+                </span>
+              </Link>
+              <p className="text-sm text-text-secondary mb-5 leading-relaxed font-medium">
+                Worklyn connects you with trusted local service professionals for all your home, office, and maintenance needs.
+              </p>
+              <div className="flex flex-wrap gap-3 text-xs font-semibold text-text-primary">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/55 border border-white/80">
+                  <ShieldCheck className="w-4 h-4 text-[#147A4B]" />
+                  Verified Professionals
+                </span>
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/55 border border-white/80">
+                  <Sparkles className="w-4 h-4 text-accent-main" />
+                  Smart Local Matching
+                </span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-slate-400">
-          <p>© {year} {cmsSettings.footerCopyrightText || 'Worklyn. All rights reserved.'}</p>
-          <div className="flex items-center gap-2">
-             <span>Made with</span>
-             <Heart className="w-4 h-4 text-red-500 fill-red-500" />
-             <span>by Worklyn</span>
+          <div className="pt-6 border-t border-white/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-text-secondary">
+            <p>
+              © {year} {cmsSettings.footerCopyrightText || 'Worklyn. All rights reserved.'}
+            </p>
+            <div className="flex items-center gap-1.5">
+              <span>Made with</span>
+              <Heart className="w-4 h-4 text-accent-main fill-accent-main" />
+              <span>by Worklyn</span>
+            </div>
           </div>
         </div>
       </div>

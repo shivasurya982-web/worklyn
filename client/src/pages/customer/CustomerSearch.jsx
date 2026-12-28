@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
-  Search, MapPin, Filter, LayoutGrid, List,
-  Sparkles, ShieldCheck, X, ChevronDown, Star, Grid, Briefcase
+  MapPin, Filter, LayoutGrid, List,
+  Sparkles, ShieldCheck, X, ChevronDown, Star, Grid, Briefcase,
 } from 'lucide-react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import GlassCard from '../../components/common/GlassCard';
 import WorkerCard from '../../components/common/WorkerCard';
 import PremiumButton from '../../components/common/PremiumButton';
+import EmptyState from '../../components/common/EmptyState';
+import { SkeletonCard } from '../../components/common/Skeleton';
 import API from '../../services/api';
 import { getImageUrl, handleImageError, DEFAULT_AVATAR } from '../../utils/imageUtils';
 
@@ -16,10 +18,10 @@ const FilterChip = ({ label, active, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all cursor-pointer ${
+    className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
       active
         ? 'bg-accent-main text-white border-accent-main shadow-xs'
-        : 'bg-white border-gray-200 text-text-muted hover:border-accent-main hover:text-accent-main'
+        : 'bg-white/60 border-white/85 text-text-secondary hover:bg-white/85 hover:text-text-primary'
     }`}
   >
     {label}
@@ -37,7 +39,7 @@ const FilterPanel = ({
   category,
   setCategory,
   categories,
-  onApply
+  onApply,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -45,34 +47,41 @@ const FilterPanel = ({
     <div className="space-y-6 text-xs">
       {/* Area / Location */}
       <div>
-        <p className="font-black text-accent-main mb-3 px-1 flex items-center justify-between uppercase tracking-widest text-[10px]">
+        <div className="font-bold text-accent-main mb-2.5 flex items-center justify-between text-xs">
           <span className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-accent-main" /> SEARCH BY AREA
+            <MapPin className="w-4 h-4" /> Search by Area
           </span>
           {area && (
             <button
               type="button"
-              onClick={() => { handleAreaChange(''); onApply?.(); }}
-              className="text-[9px] text-accent-main hover:underline font-black"
+              onClick={() => {
+                handleAreaChange('');
+                onApply?.();
+              }}
+              className="text-xs text-accent-main hover:underline font-semibold min-h-[36px] px-2 cursor-pointer"
             >
-              CLEAR
+              Clear
             </button>
           )}
-        </p>
+        </div>
 
-        <div className="relative mb-2 group">
+        <div className="relative mb-2">
           <input
             type="text"
             value={area}
             onChange={(e) => handleAreaChange(e.target.value)}
             placeholder="Type city or area name..."
-            className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-xs font-bold text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-main shadow-xs uppercase tracking-wider"
+            className="w-full min-h-[46px] px-4 py-2.5 pr-10 text-sm font-medium"
           />
           {area && (
             <button
               type="button"
-              onClick={() => { handleAreaChange(''); onApply?.(); }}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition-colors"
+              onClick={() => {
+                handleAreaChange('');
+                onApply?.();
+              }}
+              aria-label="Clear area"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-text-muted hover:text-text-primary cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -82,26 +91,30 @@ const FilterPanel = ({
 
       {/* Verified Only */}
       <div>
-        <label className="flex items-center justify-between cursor-pointer gap-3 p-4 rounded-xl bg-white border border-gray-200 hover:border-accent-main transition-all shadow-xs group">
-          <span className="flex items-center gap-2 font-black text-text-primary uppercase tracking-wider text-[10px]">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            SHOW VERIFIED ONLY
+        <label className="flex items-center justify-between cursor-pointer gap-3 min-h-[48px] px-4 py-3 rounded-[18px] bg-white/55 border border-white/80 hover:bg-white/75 transition-colors">
+          <span className="flex items-center gap-2 font-semibold text-text-primary text-xs">
+            <ShieldCheck className="w-4 h-4 text-[#147A4B]" />
+            Show Verified Only
           </span>
           <input
             type="checkbox"
             checked={verifiedOnly}
-            onChange={(e) => { setVerified(e.target.checked); onApply?.(); }}
-            className="w-5 h-5 rounded cursor-pointer accent-accent-main"
+            onChange={(e) => {
+              setVerified(e.target.checked);
+              onApply?.();
+            }}
+            className="w-5 h-5 rounded cursor-pointer accent-[#C93A1D]"
           />
         </label>
       </div>
 
       {/* Minimum Rating */}
       <div>
-        <div className="flex items-center justify-between mb-3 px-1">
-          <p className="font-black text-accent-main uppercase tracking-widest text-[10px]">MINIMUM RATING</p>
-          <span className="px-2.5 py-0.5 bg-orange-50 text-accent-main rounded-lg font-black border border-orange-100 flex items-center gap-1 text-[10px]">
-             {minRating > 0 ? minRating : 'ANY'} <Star className={`w-3 h-3 ${minRating > 0 ? 'fill-accent-main text-accent-main' : ''}`} />
+        <div className="flex items-center justify-between mb-3">
+          <p className="font-bold text-accent-main text-xs">Minimum Rating</p>
+          <span className="px-2.5 py-0.5 bg-white/65 text-accent-main rounded-full font-bold border border-white/85 inline-flex items-center gap-1 text-xs">
+            {minRating > 0 ? minRating : 'Any'}{' '}
+            <Star className={`w-3 h-3 ${minRating > 0 ? 'fill-[#FF8A3D] text-[#C93A1D]' : ''}`} />
           </span>
         </div>
         <div className="px-1">
@@ -111,64 +124,82 @@ const FilterPanel = ({
             max="5"
             step="0.1"
             value={minRating}
-            onChange={(e) => { setMinRating(parseFloat(e.target.value)); onApply?.(); }}
-            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-accent-main"
+            onChange={(e) => {
+              setMinRating(parseFloat(e.target.value));
+              onApply?.();
+            }}
+            className="w-full h-2 bg-white/70 rounded-lg appearance-none cursor-pointer accent-[#C93A1D]"
           />
-          <div className="flex justify-between mt-2 text-[9px] text-text-muted font-bold uppercase tracking-wider">
-             <span>ANY</span>
-             <span>3.0</span>
-             <span>4.0</span>
-             <span>5.0</span>
+          <div className="flex justify-between mt-2 text-[11px] text-text-muted font-semibold">
+            <span>Any</span>
+            <span>3.0</span>
+            <span>4.0</span>
+            <span>5.0</span>
           </div>
         </div>
       </div>
 
       {/* Dynamic Categories */}
       <div>
-        <p className="font-black text-accent-main mb-3 px-1 uppercase tracking-widest text-[10px]">SERVICE CATEGORY</p>
+        <p className="font-bold text-accent-main mb-2.5 text-xs">Service Category</p>
         <div className="flex flex-col gap-2">
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border cursor-pointer ${
+            className={`min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-transform duration-[120ms] active:scale-[0.97] border cursor-pointer ${
               category === '' && !isExpanded
                 ? 'bg-accent-main text-white border-accent-main shadow-xs'
-                : 'bg-white border-gray-200 text-text-secondary hover:border-accent-main'
+                : 'bg-white/60 border-white/85 text-text-primary hover:bg-white/85'
             }`}
           >
             <Grid className="w-4 h-4" />
-            {category === '' ? 'ALL CATEGORIES' : 'CHANGE CATEGORY'}
+            {category === '' ? 'All Categories' : 'Change Category'}
             <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
           </button>
 
           {isExpanded && (
             <div className="flex flex-wrap gap-2 pt-2 animate-fade-in max-h-[250px] overflow-y-auto custom-scrollbar pr-1">
               <FilterChip
-                label="ALL SERVICES"
+                label="All Services"
                 active={category === ''}
-                onClick={() => { setCategory(''); setIsExpanded(false); onApply?.(); }}
+                onClick={() => {
+                  setCategory('');
+                  setIsExpanded(false);
+                  onApply?.();
+                }}
               />
-              {categories && categories.map((cat) => (
-                <FilterChip
-                  key={cat._id}
-                  label={cat.name}
-                  active={category === cat.slug}
-                  onClick={() => {
-                    setCategory(cat.slug);
-                    setIsExpanded(false);
-                    onApply?.();
-                  }}
-                />
-              ))}
+              {categories &&
+                categories.map((cat) => (
+                  <FilterChip
+                    key={cat._id}
+                    label={cat.name}
+                    active={category === cat.slug}
+                    onClick={() => {
+                      setCategory(cat.slug);
+                      setIsExpanded(false);
+                      onApply?.();
+                    }}
+                  />
+                ))}
             </div>
           )}
 
           {category !== '' && !isExpanded && (
-            <div className="mt-1 px-1">
-              <span className="text-[9px] text-text-muted font-bold uppercase tracking-wider">SELECTED:</span>
-              <div className="mt-1 inline-flex items-center gap-2 px-3 py-1 bg-orange-50 text-accent-main rounded-lg border border-orange-100 text-[10px] font-black uppercase tracking-wider">
-                {categories && categories.find(c => c.slug === category)?.name}
-                <X className="w-3.5 h-3.5 cursor-pointer hover:text-red-500" onClick={() => { setCategory(''); onApply?.(); }} />
+            <div className="mt-1">
+              <span className="text-[11px] text-text-muted font-semibold block mb-1">Selected:</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/65 text-accent-main rounded-full border border-white/85 text-xs font-semibold">
+                {categories && categories.find((c) => c.slug === category)?.name}
+                <button
+                  type="button"
+                  aria-label="Clear selected category"
+                  onClick={() => {
+                    setCategory('');
+                    onApply?.();
+                  }}
+                  className="p-0.5 rounded-full hover:bg-white/80 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           )}
@@ -182,14 +213,14 @@ const CustomerSearch = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const query           = searchParams.get('q') || '';
-  const [category, setCategory]     = useState(searchParams.get('category') || '');
-  const [area, setArea]             = useState(searchParams.get('area') || '');
-  const [viewMode, setViewMode]     = useState('grid');
+  const query = searchParams.get('q') || '';
+  const [category, setCategory] = useState(searchParams.get('category') || '');
+  const [area, setArea] = useState(searchParams.get('area') || '');
+  const [viewMode, setViewMode] = useState('grid');
   const [verifiedOnly, setVerified] = useState(false);
-  const [minRating, setMinRating]   = useState(0);
-  const [workers, setWorkers]       = useState([]);
-  const [loading, setLoading]       = useState(true);
+  const [minRating, setMinRating] = useState(0);
+  const [workers, setWorkers] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [filterOpen, setFilterOpen] = useState(false);
 
   const [availableCategories, setAvailableCategories] = useState([]);
@@ -217,11 +248,11 @@ const CustomerSearch = () => {
     setLoading(true);
     try {
       let endpoint = `/search/workers?`;
-      if (query)        endpoint += `query=${encodeURIComponent(query)}&`;
-      if (category)     endpoint += `category=${encodeURIComponent(category)}&`;
-      if (area)         endpoint += `area=${encodeURIComponent(area)}&`;
+      if (query) endpoint += `query=${encodeURIComponent(query)}&`;
+      if (category) endpoint += `category=${encodeURIComponent(category)}&`;
+      if (area) endpoint += `area=${encodeURIComponent(area)}&`;
       if (verifiedOnly) endpoint += `verified=true&`;
-      if (minRating)    endpoint += `rating=${minRating}&`;
+      if (minRating) endpoint += `rating=${minRating}&`;
 
       const res = await API.get(endpoint);
       if (res.success && res.data) {
@@ -241,7 +272,8 @@ const CustomerSearch = () => {
     const p = new URLSearchParams(searchParams);
     if (query) p.set('q', query);
     if (category) p.set('category', category);
-    if (val) p.set('area', val); else p.delete('area');
+    if (val) p.set('area', val);
+    else p.delete('area');
     setSearchParams(p);
   };
 
@@ -256,67 +288,69 @@ const CustomerSearch = () => {
 
   return (
     <DashboardLayout
-      title="Find Workers 🛠️"
+      title="Find Workers"
       subtitle="Search and book verified professionals near you"
     >
-
       {/* Header Controls */}
-      <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
+      <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
         <div>
-          <h2 className="text-xl font-sora font-black text-text-primary flex items-center gap-3 uppercase tracking-tight">
+          <h2 className="text-lg sm:text-xl font-bold text-text-primary">
             Available Workers ({workers.length})
           </h2>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setFilterOpen(!filterOpen)}
-            className="lg:hidden flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-[11px] font-black text-text-primary hover:border-accent-main transition-all shadow-xs uppercase tracking-wider cursor-pointer"
+            className="desktop:hidden inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-white/85 bg-white/60 text-xs font-semibold text-text-primary hover:bg-white/85 transition-transform duration-[120ms] active:scale-[0.97] shadow-xs cursor-pointer"
           >
             <Filter className="w-4 h-4 text-accent-main" />
-            FILTERS
+            Filters
           </button>
 
-          <div className="flex items-center bg-white rounded-xl border border-gray-200 shadow-xs p-1">
+          <div className="flex items-center bg-white/55 rounded-full border border-white/80 shadow-xs p-1 gap-1">
             <button
+              type="button"
               onClick={() => setViewMode('grid')}
-              className={`p-2.5 rounded-lg transition-all cursor-pointer ${
+              className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
                 viewMode === 'grid'
                   ? 'bg-accent-main text-white shadow-xs'
-                  : 'text-text-muted hover:text-text-primary'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-white/60'
               }`}
               aria-label="grid view"
             >
-              <LayoutGrid className="w-5 h-5" />
+              <LayoutGrid className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => setViewMode('list')}
-              className={`p-2.5 rounded-lg transition-all cursor-pointer ${
+              className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full transition-transform duration-[120ms] active:scale-[0.97] cursor-pointer ${
                 viewMode === 'list'
                   ? 'bg-accent-main text-white shadow-xs'
-                  : 'text-text-muted hover:text-text-primary'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-white/60'
               }`}
               aria-label="list view"
             >
-              <List className="w-5 h-5" />
+              <List className="w-4 h-4" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
+      {/* Mobile / Tablet Filter Drawer */}
       {filterOpen && (
-        <div className="lg:hidden mb-8">
-          <GlassCard goldBorder className="!bg-white/80 p-6 rounded-[2rem] relative shadow-xs border border-white/60">
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-              <h3 className="font-sora font-black text-base text-text-primary flex items-center gap-2 uppercase tracking-wider">
-                <Filter className="w-5 h-5 text-accent-main" /> FILTERS
+        <div className="desktop:hidden mb-6 animate-fade-in">
+          <GlassCard goldBorder hover={false} className="p-6">
+            <div className="flex items-center justify-between mb-5 pb-4 border-b border-white/60">
+              <h3 className="font-bold text-base text-text-primary flex items-center gap-2">
+                <Filter className="w-5 h-5 text-accent-main" /> Filters
               </h3>
               <button
                 type="button"
                 onClick={() => setFilterOpen(false)}
-                className="p-2 rounded-xl bg-gray-100 text-text-muted hover:text-text-primary transition-all"
+                aria-label="Close filters"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-white/65 border border-white/80 text-text-primary cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -338,11 +372,11 @@ const CustomerSearch = () => {
       )}
 
       {/* Main Grid with Sidebar Filter */}
-      <div className="flex gap-8 items-start">
-        <aside className="hidden lg:block w-72 shrink-0 sticky top-28">
-          <GlassCard goldBorder className="!bg-white/80 p-6 rounded-[2rem] shadow-xs border border-white/60">
-            <h3 className="font-sora font-black text-base text-text-primary flex items-center gap-2 mb-6 pb-4 border-b border-gray-100 uppercase tracking-wider">
-              <Filter className="w-5 h-5 text-accent-main" /> FILTERS
+      <div className="flex gap-7 items-start">
+        <aside className="hidden desktop:block w-72 shrink-0 sticky top-24">
+          <GlassCard goldBorder hover={false} className="p-6">
+            <h3 className="font-bold text-base text-text-primary flex items-center gap-2 mb-6 pb-4 border-b border-white/60">
+              <Filter className="w-5 h-5 text-accent-main" /> Filters
             </h3>
             <FilterPanel
               area={area}
@@ -362,20 +396,12 @@ const CustomerSearch = () => {
           {loading && (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="glass-card !bg-white/60 p-6 rounded-[2rem] animate-pulse h-60 border border-white/60 shadow-xs">
-                  <div className="flex items-start gap-4">
-                    <div className="w-14 h-14 bg-gray-200 rounded-2xl" />
-                    <div className="flex-1 space-y-2.5 mt-1">
-                      <div className="h-4 bg-gray-200 rounded-lg w-3/4" />
-                      <div className="h-3 bg-gray-200 rounded-lg w-1/2" />
-                    </div>
-                  </div>
-                </div>
+                <SkeletonCard key={i} />
               ))}
             </div>
           )}
 
-          {!loading && viewMode === 'grid' && (
+          {!loading && viewMode === 'grid' && workers.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {workers.map((w) => (
                 <WorkerCard
@@ -387,59 +413,56 @@ const CustomerSearch = () => {
             </div>
           )}
 
-          {!loading && viewMode === 'list' && (
+          {!loading && viewMode === 'list' && workers.length > 0 && (
             <div className="space-y-4">
               {workers.map((w) => (
                 <GlassCard
                   key={w._id}
                   goldBorder
-                  className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6 !bg-white/80 border border-white/60 shadow-xs hover:border-accent-main/40 transition-all"
+                  className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6"
                 >
-                  <div className="flex items-start sm:items-center gap-3 sm:gap-6 min-w-0">
+                  <div className="flex items-start sm:items-center gap-4 min-w-0">
                     <div className="relative shrink-0">
                       <img
                         src={getImageUrl(w.avatar, DEFAULT_AVATAR(w.name || 'User'))}
                         alt={w.name || 'Worker'}
                         onError={(e) => handleImageError(e, DEFAULT_AVATAR(w.name || 'User'))}
-                        className="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-accent-main shadow-xs"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-white/80 shadow-xs"
                       />
-                      {w.isAvailable && <span className="absolute -bottom-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-emerald-500 rounded-full border-2 border-white" />}
+                      {w.isAvailable && (
+                        <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-[#147A4B] rounded-full border-2 border-white" />
+                      )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-sora font-black text-base sm:text-xl text-text-primary truncate tracking-tight uppercase">
+                      <h3 className="font-bold text-base sm:text-lg text-text-primary truncate">
                         {w.name}
                       </h3>
-                      <p className="text-[11px] sm:text-xs font-bold text-accent-main uppercase tracking-wider mt-0.5">{w.profession}</p>
-                      <div className="flex items-center gap-2 sm:gap-4 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider mt-2.5 flex-wrap">
-                        <span className="text-accent-main flex items-center gap-1 bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">
-                          <Star className="w-3 h-3 fill-accent-main" /> {w.rating} Rating
+                      <p className="text-xs font-semibold text-accent-main mt-0.5">{w.profession}</p>
+                      <div className="flex items-center gap-2 text-xs font-semibold mt-2.5 flex-wrap">
+                        <span className="text-accent-main inline-flex items-center gap-1 bg-white/60 px-2.5 py-1 rounded-full border border-white/80">
+                          <Star className="w-3.5 h-3.5 fill-[#FF8A3D] text-[#C93A1D]" /> {w.rating}
                         </span>
-                        <span className="text-text-secondary flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg">
-                           <Briefcase className="w-3 h-3 text-slate-500" /> {w.experience} Yrs Exp
+                        <span className="text-text-secondary inline-flex items-center gap-1 bg-white/60 px-2.5 py-1 rounded-full border border-white/80">
+                          <Briefcase className="w-3.5 h-3.5 text-text-muted" /> {w.experience} Yrs Exp
                         </span>
-                        <span className="text-emerald-600 flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
-                           <ShieldCheck className="w-3 h-3" /> Verified
+                        <span className="text-[#147A4B] inline-flex items-center gap-1 bg-emerald-600/12 px-2.5 py-1 rounded-full border border-emerald-600/25">
+                          <ShieldCheck className="w-3.5 h-3.5" /> Verified
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-100 w-full sm:w-auto">
-                    <div className="text-right hidden sm:block">
-                      <div className="text-sm font-black text-text-primary uppercase tracking-tight">
-                         Price Varies by Work
-                      </div>
-                      <div className="text-[9px] font-bold text-accent-main uppercase tracking-wider mt-0.5">
-                         Contact for Quote
-                      </div>
+                  <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-white/60 w-full sm:w-auto">
+                    <div className="text-left sm:text-right">
+                      <div className="text-sm font-bold text-text-primary">Price varies by work</div>
+                      <div className="text-xs font-medium text-accent-main">Contact for quote</div>
                     </div>
                     <PremiumButton
                       variant="gold"
                       size="md"
                       onClick={() => navigate(`/workers/${w._id}?book=true`)}
-                      className="w-full sm:w-auto px-6 py-3 font-black uppercase tracking-wider text-xs"
                     >
-                      VIEW PROFILE
+                      View Profile
                     </PremiumButton>
                   </div>
                 </GlassCard>
@@ -448,23 +471,16 @@ const CustomerSearch = () => {
           )}
 
           {!loading && workers.length === 0 && (
-            <div className="text-center py-28 bg-white/60 rounded-[3rem] border-2 border-dashed border-gray-200 shadow-xs">
-              <div className="w-20 h-20 bg-orange-50 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-orange-100">
-                <Sparkles className="w-10 h-10 text-accent-main" />
-              </div>
-              <h3 className="font-sora font-black text-2xl text-text-primary mb-2 tracking-tight">NO WORKERS FOUND</h3>
-              <p className="text-xs text-text-muted mb-8 max-w-xs mx-auto font-semibold uppercase tracking-wider leading-relaxed">
-                Try changing your search or filters to find more workers.
-              </p>
-              <PremiumButton
-                variant="gold"
-                size="lg"
-                className="px-12"
-                onClick={handleResetFilters}
-              >
-                RESET FILTERS
-              </PremiumButton>
-            </div>
+            <EmptyState
+              icon={Sparkles}
+              title="No workers found"
+              description="Try changing your search or filters to find more workers."
+              action={
+                <PremiumButton variant="gold" size="lg" onClick={handleResetFilters}>
+                  Reset Filters
+                </PremiumButton>
+              }
+            />
           )}
         </div>
       </div>

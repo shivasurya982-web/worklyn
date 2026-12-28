@@ -2,6 +2,7 @@ import React from 'react';
 import { Quote } from 'lucide-react';
 import GlassCard from '../common/GlassCard';
 import RatingStars from '../common/RatingStars';
+import ScrollReveal from '../common/ScrollReveal';
 import { getImageUrl, handleImageError, DEFAULT_AVATAR } from '../../utils/imageUtils';
 
 const testimonials = [
@@ -30,42 +31,44 @@ const testimonials = [
 
 const TestimonialsSection = () => {
   return (
-    <section className="py-16 sm:py-20 bg-white border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold text-orange-600 uppercase tracking-widest block mb-1">
-            User Feedback
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-sora font-bold text-slate-900 uppercase tracking-tight">
-            What Customers & Workers Say
-          </h2>
-        </div>
+    <section className="py-12 sm:py-16">
+      <div className="container-responsive">
+        <ScrollReveal>
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/55 border border-white/80 text-xs font-semibold text-accent-main mb-3">
+              User Feedback
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-text-primary tracking-tight">
+              What Customers &amp; Workers Say
+            </h2>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {testimonials.map((t) => (
-            <GlassCard key={t.name} className="flex flex-col justify-between relative bg-white border border-slate-200/80 shadow-xs">
-              <Quote className="w-8 h-8 text-slate-200 absolute top-4 right-4" />
-              <div>
-                <RatingStars rating={t.rating} size="sm" />
-                <p className="text-xs text-slate-600 leading-relaxed mt-3 mb-6 italic font-medium">
-                  "{t.comment}"
-                </p>
-              </div>
-              <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-                <img
-                  src={getImageUrl(t.avatar, DEFAULT_AVATAR(t.name))}
-                  alt={t.name}
-                  onError={(e) => handleImageError(e, DEFAULT_AVATAR(t.name))}
-                  className="w-10 h-10 rounded-full object-cover border border-slate-200"
-                />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {testimonials.map((t) => (
+              <GlassCard key={t.name} className="flex flex-col justify-between relative">
+                <Quote className="w-8 h-8 text-accent-main/20 absolute top-5 right-5" />
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 uppercase">{t.name}</h4>
-                  <p className="text-[11px] text-slate-500 font-medium">{t.role}</p>
+                  <RatingStars rating={t.rating} size="sm" />
+                  <p className="text-sm text-text-secondary leading-relaxed mt-3 mb-6 italic font-medium">
+                    &ldquo;{t.comment}&rdquo;
+                  </p>
                 </div>
-              </div>
-            </GlassCard>
-          ))}
-        </div>
+                <div className="flex items-center gap-3 pt-4 border-t border-white/60">
+                  <img
+                    src={getImageUrl(t.avatar, DEFAULT_AVATAR(t.name))}
+                    alt={t.name}
+                    onError={(e) => handleImageError(e, DEFAULT_AVATAR(t.name))}
+                    className="w-10 h-10 rounded-full object-cover border border-white/80"
+                  />
+                  <div>
+                    <h4 className="text-xs font-bold text-text-primary">{t.name}</h4>
+                    <p className="text-xs text-text-muted font-medium">{t.role}</p>
+                  </div>
+                </div>
+              </GlassCard>
+            ))}
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

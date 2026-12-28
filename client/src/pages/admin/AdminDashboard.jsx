@@ -6,6 +6,8 @@ import GlassCard from '../../components/common/GlassCard';
 import PremiumButton from '../../components/common/PremiumButton';
 import Badge from '../../components/common/Badge';
 import Modal from '../../components/common/Modal';
+import EmptyState from '../../components/common/EmptyState';
+import { SkeletonList } from '../../components/common/Skeleton';
 import { useNotification } from '../../context/NotificationContext';
 import API from '../../services/api';
 
@@ -70,117 +72,125 @@ const AdminDashboard = () => {
       subtitle="Manage users, workers, and website settings"
     >
       {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-        <GlassCard className="flex items-center gap-5 p-6 !bg-white/80 border border-white/75 shadow-xs relative overflow-hidden group">
-          <div className="w-14 h-14 rounded-2xl bg-orange-50/80 text-accent-main flex items-center justify-center shrink-0 border border-orange-100/80 shadow-xs group-hover:bg-accent-main group-hover:text-white transition-all">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+        <GlassCard className="flex items-center gap-4 p-5 sm:p-6 group">
+          <div className="w-14 h-14 rounded-2xl bg-white/65 text-accent-main flex items-center justify-center shrink-0 border border-white/85 shadow-xs group-hover:bg-accent-main group-hover:text-white transition-colors">
             <Users className="w-7 h-7" />
           </div>
           <div className="min-w-0">
-            <div className="text-3xl font-sora font-black text-text-primary tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
               {stats?.totalCustomers || 0}
             </div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider mt-0.5">Total Customers</div>
+            <div className="text-xs font-semibold text-text-secondary mt-0.5">Total Customers</div>
           </div>
         </GlassCard>
 
-        <GlassCard className="flex items-center gap-5 p-6 !bg-white/80 border border-white/60 shadow-xs relative overflow-hidden group">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100 shadow-xs group-hover:bg-emerald-600 group-hover:text-white transition-all">
+        <GlassCard className="flex items-center gap-4 p-5 sm:p-6 group">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-600/12 text-[#147A4B] flex items-center justify-center shrink-0 border border-emerald-600/25 shadow-xs group-hover:bg-[#147A4B] group-hover:text-white transition-colors">
             <ShieldCheck className="w-7 h-7" />
           </div>
           <div className="min-w-0">
-            <div className="text-3xl font-sora font-black text-text-primary tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
               {stats?.totalWorkers || 0}
             </div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider mt-0.5">Approved Workers</div>
+            <div className="text-xs font-semibold text-text-secondary mt-0.5">Approved Workers</div>
           </div>
         </GlassCard>
 
-        <GlassCard className="flex items-center gap-5 p-6 !bg-white/80 border border-white/60 shadow-xs relative overflow-hidden group">
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100 shadow-xs group-hover:bg-amber-500 group-hover:text-white transition-all">
+        <GlassCard className="flex items-center gap-4 p-5 sm:p-6 group">
+          <div className="w-14 h-14 rounded-2xl bg-amber-500/15 text-[#9C5700] flex items-center justify-center shrink-0 border border-amber-600/30 shadow-xs group-hover:bg-[#9C5700] group-hover:text-white transition-colors">
             <CheckSquare className="w-7 h-7" />
           </div>
           <div className="min-w-0">
-            <div className="text-3xl font-sora font-black text-text-primary tracking-tight">
+            <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
               {stats?.pendingWorkers || pendingWorkers.length}
             </div>
-            <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider mt-0.5">Waiting for Approval</div>
+            <div className="text-xs font-semibold text-text-secondary mt-0.5">Waiting for Approval</div>
           </div>
         </GlassCard>
       </div>
 
       {/* Verification Queue */}
-      <div className="mb-12">
-        <div className="flex items-center justify-between mb-6 px-1">
-          <h3 className="font-sora font-black text-xl text-text-primary flex items-center gap-3 tracking-tight uppercase">
-            <CheckSquare className="w-6 h-6 text-accent-main" /> New Worker Applications ({pendingWorkers.length})
+      <div className="mb-10">
+        <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
+          <h3 className="font-bold text-lg sm:text-xl text-text-primary flex items-center gap-2.5">
+            <CheckSquare className="w-5 h-5 text-accent-main" /> New Worker Applications ({pendingWorkers.length})
           </h3>
-          <button
+          <PremiumButton
+            type="button"
+            variant="outline"
+            size="sm"
+            icon={RefreshCw}
             onClick={fetchAdminData}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-gray-200 text-[10px] font-black text-text-primary hover:bg-gray-100 transition-all shadow-xs uppercase tracking-wider cursor-pointer"
+            className={loading ? '[&_svg]:animate-spin' : ''}
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-accent-main ${loading ? 'animate-spin' : ''}`} /> Refresh Apps
-          </button>
+            Refresh Apps
+          </PremiumButton>
         </div>
 
         {loading ? (
-           <div className="flex justify-center py-20">
-             <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" />
-           </div>
+          <SkeletonList count={3} />
         ) : pendingWorkers.length > 0 ? (
           <div className="space-y-4">
             {pendingWorkers.map((worker) => (
-              <GlassCard key={worker._id} hover={false} className="p-6 !bg-white/80 border border-white/60 shadow-xs group">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                  <div className="flex items-center gap-4">
+              <GlassCard key={worker._id} hover={false} className="p-5 sm:p-6">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                  <div className="flex items-center gap-4 min-w-0">
                     <img
-                      src={getImageUrl(worker.avatar, DEFAULT_AVATAR(worker.name))} onError={(e) => handleImageError(e, DEFAULT_AVATAR(worker.name))}
+                      src={getImageUrl(worker.avatar, DEFAULT_AVATAR(worker.name))}
+                      onError={(e) => handleImageError(e, DEFAULT_AVATAR(worker.name))}
                       alt={worker.name}
-                      className="w-16 h-16 rounded-2xl object-cover border-2 border-accent-main shadow-xs"
+                      className="w-16 h-16 rounded-2xl object-cover border border-white/85 shadow-xs shrink-0"
                     />
                     <div className="min-w-0">
-                      <h4 className="font-sora font-black text-lg text-text-primary flex items-center gap-3 uppercase tracking-tight">
+                      <h4 className="font-bold text-base sm:text-lg text-text-primary flex items-center gap-2.5 flex-wrap">
                         {worker.name}
                         <Badge variant="warning" size="xs">
                           Pending
                         </Badge>
                       </h4>
-                      <div className="flex flex-wrap items-center gap-3 mt-2">
-                        <p className="text-[10px] font-bold text-accent-main uppercase tracking-wider bg-orange-50 px-2.5 py-1 rounded-lg border border-orange-100">
+                      <div className="flex flex-wrap items-center gap-2.5 mt-2">
+                        <Badge variant="orange" size="xs">
                           {worker.profession}
-                        </p>
-                        <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                        </Badge>
+                        <span className="text-xs font-medium text-text-secondary">
                           Phone: {worker.phone}
-                        </p>
-                        <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                        </span>
+                        <span className="text-xs font-medium text-text-secondary">
                           Exp: {worker.experience} Years
-                        </p>
+                        </span>
                       </div>
-                      <p className="text-[10px] text-text-muted font-bold mt-2 uppercase tracking-wider">
+                      <p className="text-xs text-text-muted font-medium mt-1.5 truncate">
                         Email: {worker.email}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0 self-end lg:self-center">
-                    <button
+                  <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+                    <PremiumButton
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      icon={Eye}
                       onClick={() => setSelectedWorker(worker)}
-                      className="px-5 py-2.5 rounded-xl bg-white border border-gray-200 text-[10px] font-black text-text-primary hover:bg-gray-100 transition-all flex items-center gap-2 uppercase tracking-wider shadow-xs cursor-pointer"
                     >
-                      <Eye className="w-4 h-4 text-accent-main" /> Review Info
-                    </button>
-
-                    <button
-                      onClick={() => handleRejectWorker(worker._id)}
-                      className="px-5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-[10px] font-black text-red-600 hover:bg-red-100 transition-all uppercase tracking-wider cursor-pointer"
-                    >
-                      Reject
-                    </button>
+                      Review Info
+                    </PremiumButton>
 
                     <PremiumButton
+                      type="button"
+                      variant="danger"
+                      size="sm"
+                      onClick={() => handleRejectWorker(worker._id)}
+                    >
+                      Reject
+                    </PremiumButton>
+
+                    <PremiumButton
+                      type="button"
                       variant="gold"
                       size="sm"
                       onClick={() => handleApproveWorker(worker._id)}
-                      className="px-6 !rounded-xl"
                     >
                       Approve
                     </PremiumButton>
@@ -190,12 +200,11 @@ const AdminDashboard = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 bg-white/60 rounded-[2.5rem] border-2 border-dashed border-gray-200">
-             <div className="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-orange-100">
-                <CheckSquare className="w-8 h-8 text-emerald-600" />
-             </div>
-             <p className="text-xs font-bold text-text-muted uppercase tracking-wider">NO NEW APPLICATIONS TO REVIEW.</p>
-          </div>
+          <EmptyState
+            icon={CheckSquare}
+            title="All caught up"
+            description="No new worker applications to review right now."
+          />
         )}
       </div>
 
@@ -206,63 +215,78 @@ const AdminDashboard = () => {
           onClose={() => setSelectedWorker(null)}
           title={`Review Worker: ${selectedWorker.name}`}
         >
-          <div className="space-y-6 pt-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 bg-orange-50/50 rounded-2xl border border-orange-100">
-               <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">PROFESSION</p><p className="text-xs font-bold text-text-primary uppercase">{selectedWorker.profession}</p></div>
-               <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">EXPERIENCE</p><p className="text-xs font-bold text-text-primary uppercase">{selectedWorker.experience} YEARS</p></div>
-               <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">EMAIL</p><p className="text-xs font-bold text-text-primary lowercase break-all">{selectedWorker.email}</p></div>
-               <div className="space-y-1"><p className="text-[9px] font-black text-accent-main uppercase tracking-wider">PHONE</p><p className="text-xs font-bold text-text-primary uppercase">{selectedWorker.phone}</p></div>
-               <div className="space-y-1 sm:col-span-2">
-                 <p className="text-[9px] font-black text-accent-main uppercase tracking-wider">ADDRESS</p>
-                 <p className="text-xs font-bold text-text-primary uppercase leading-relaxed">
-                   {selectedWorker.address?.street}, {selectedWorker.address?.city}, {selectedWorker.address?.state} , PIN: {selectedWorker.address?.zip}
-                 </p>
-               </div>
+          <div className="space-y-5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 bg-white/45 rounded-[20px] border border-white/75">
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Profession</p>
+                <p className="text-sm font-bold text-text-primary">{selectedWorker.profession}</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Experience</p>
+                <p className="text-sm font-bold text-text-primary">{selectedWorker.experience} Years</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Email</p>
+                <p className="text-sm font-bold text-text-primary break-all">{selectedWorker.email}</p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-accent-main">Phone</p>
+                <p className="text-sm font-bold text-text-primary">{selectedWorker.phone}</p>
+              </div>
+              <div className="space-y-0.5 sm:col-span-2">
+                <p className="text-xs font-semibold text-accent-main">Address</p>
+                <p className="text-sm font-bold text-text-primary leading-relaxed">
+                  {selectedWorker.address?.street}, {selectedWorker.address?.city},{' '}
+                  {selectedWorker.address?.state}, PIN: {selectedWorker.address?.zip}
+                </p>
+              </div>
             </div>
 
             {selectedWorker.description && (
-              <div className="space-y-2">
-                <span className="text-[10px] font-black text-text-primary uppercase tracking-wider block ml-1">Bio / Description:</span>
-                <p className="p-4 bg-white rounded-2xl text-xs text-text-secondary leading-relaxed font-semibold italic border border-gray-200">"{selectedWorker.description}"</p>
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-text-primary block">Bio / Description:</span>
+                <p className="p-4 bg-white/55 rounded-[18px] text-sm text-text-secondary leading-relaxed font-medium italic border border-white/80">
+                  &ldquo;{selectedWorker.description}&rdquo;
+                </p>
               </div>
             )}
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between mb-2 px-1">
-                <span className="text-[10px] font-black text-text-primary uppercase tracking-wider block">Verification Document:</span>
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-bold text-text-primary block">Verification Document:</span>
                 {selectedWorker.identityProof && (
                   <a
                     href={selectedWorker.identityProof}
                     download={`verification_${selectedWorker.name}.jpg`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[9px] font-bold text-accent-main hover:underline flex items-center gap-1 uppercase tracking-wider"
+                    className="min-h-[36px] px-2 text-xs font-semibold text-accent-main hover:underline inline-flex items-center gap-1"
                   >
                     <Download className="w-3.5 h-3.5" /> Download ID
                   </a>
                 )}
               </div>
               {selectedWorker.identityProof ? (
-                <div className="relative rounded-2xl overflow-hidden border border-gray-200 bg-white p-2">
-                   <img
+                <div className="relative rounded-[20px] overflow-hidden border border-white/85 bg-white/55 p-2">
+                  <img
                     src={getImageUrl(selectedWorker.identityProof)}
                     alt="ID Proof"
-                    className="max-h-72 w-full object-contain rounded-xl"
-                   />
+                    className="max-h-72 w-full object-contain rounded-2xl"
+                  />
                 </div>
               ) : (
-                <div className="p-8 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 text-center">
-                   <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">No verification image uploaded.</p>
+                <div className="p-6 bg-white/40 rounded-[20px] border border-dashed border-white/80 text-center">
+                  <p className="text-xs font-semibold text-text-muted">No verification image uploaded.</p>
                 </div>
               )}
             </div>
 
-            <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
-              <PremiumButton variant="danger" size="lg" fullWidth onClick={() => handleRejectWorker(selectedWorker._id)} className="py-3.5 font-black">
-                REJECT WORKER
+            <div className="pt-4 border-t border-white/60 flex flex-col sm:flex-row gap-3">
+              <PremiumButton variant="danger" size="lg" fullWidth onClick={() => handleRejectWorker(selectedWorker._id)}>
+                Reject Worker
               </PremiumButton>
-              <PremiumButton variant="gold" size="lg" fullWidth onClick={() => handleApproveWorker(selectedWorker._id)} className="py-3.5 font-black">
-                APPROVE WORKER
+              <PremiumButton variant="gold" size="lg" fullWidth onClick={() => handleApproveWorker(selectedWorker._id)}>
+                Approve Worker
               </PremiumButton>
             </div>
           </div>

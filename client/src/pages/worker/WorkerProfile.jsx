@@ -5,9 +5,13 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import GlassCard from '../../components/common/GlassCard';
 import FloatingInput from '../../components/common/FloatingInput';
 import PremiumButton from '../../components/common/PremiumButton';
+import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useAuth } from '../../context/AuthContext';
 import { useNotification } from '../../context/NotificationContext';
-import { User, Phone, MapPin, Wrench, DollarSign, Camera, LogOut, Mail, Lock, ShieldCheck, Edit3, X, ChevronDown, Sparkles, Upload, AlertTriangle, CheckSquare } from 'lucide-react';
+import {
+  User, Phone, MapPin, Wrench, DollarSign, Camera, LogOut, Mail, Lock,
+  Edit3, X, ChevronDown, Sparkles, Upload, AlertTriangle, CheckSquare,
+} from 'lucide-react';
 import API from '../../services/api';
 
 const WorkerProfile = () => {
@@ -166,130 +170,184 @@ const WorkerProfile = () => {
   return (
     <DashboardLayout title="My Profile" subtitle="Manage your personal info and work details">
       {loading ? (
-        <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-main border-t-transparent" /></div>
+        <LoadingSpinner message="Loading profile..." />
       ) : (
-        <div className="max-w-4xl mx-auto space-y-8 pb-20">
-
+        <div className="max-w-4xl mx-auto space-y-6 pb-8">
           {/* Profile Details Card */}
-          <GlassCard goldBorder className="!bg-white/80 backdrop-blur-2xl p-6 sm:p-8 rounded-[2.5rem] shadow-xs border border-white/60 relative">
-            <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100 relative z-10">
-              <h3 className="font-sora font-black text-lg text-text-primary flex items-center gap-2 uppercase tracking-tight">
-                <User className="w-5 h-5 text-accent-main" /> MY INFO
+          <GlassCard goldBorder hover={false} className="p-6 sm:p-8">
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/60">
+              <h3 className="font-bold text-lg text-text-primary flex items-center gap-2">
+                <User className="w-5 h-5 text-accent-main" /> My Info
               </h3>
               <button
+                type="button"
                 onClick={() => setIsEditingProfile(!isEditingProfile)}
-                className={`p-2.5 rounded-xl transition-all shadow-xs ${isEditingProfile ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-orange-50 text-accent-main border border-orange-100'}`}
+                aria-label={isEditingProfile ? 'Cancel profile editing' : 'Edit profile'}
+                className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full transition-transform duration-[120ms] active:scale-[0.97] shadow-xs cursor-pointer ${
+                  isEditingProfile
+                    ? 'bg-red-50/90 text-[#B42318] border border-red-200'
+                    : 'bg-white/65 text-accent-main border border-white/85'
+                }`}
               >
                 {isEditingProfile ? <X className="w-5 h-5" /> : <Edit3 className="w-5 h-5" />}
               </button>
             </div>
 
             {!isEditingProfile ? (
-              <div className="space-y-8 animate-fade-in relative z-10">
-                <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6 mb-2">
-                  <div className="relative group shrink-0">
-                     <img
-                      src={getImageUrl(user?.avatar, DEFAULT_AVATAR(name || 'User'))} onError={(e) => handleImageError(e, DEFAULT_AVATAR(name || 'User'))}
-                      className="w-28 h-28 rounded-2xl object-cover border-2 border-accent-main shadow-xs"
-                      alt={name}
-                     />
-                  </div>
-                  <div className="pb-1 text-center sm:text-left flex-1">
-                     <h4 className="font-sora font-black text-2xl text-text-primary tracking-tight uppercase">{name || 'Your Name'}</h4>
-                     <p className="text-xs font-bold text-accent-main uppercase tracking-wider mt-1">{profession || 'Profession'}</p>
+              <div className="space-y-6 animate-fade-in">
+                <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5">
+                  <img
+                    src={getImageUrl(user?.avatar, DEFAULT_AVATAR(name || 'User'))}
+                    onError={(e) => handleImageError(e, DEFAULT_AVATAR(name || 'User'))}
+                    className="w-24 h-24 sm:w-28 sm:h-28 rounded-[24px] object-cover border-2 border-white shadow-sm shrink-0"
+                    alt={name}
+                  />
+                  <div className="pb-1 text-center sm:text-left flex-1 min-w-0">
+                    <h4 className="font-bold text-2xl text-text-primary truncate">{name || 'Your Name'}</h4>
+                    <p className="text-xs font-semibold text-accent-main mt-1">{profession || 'Profession'}</p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                   <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100/60">
-                      <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-1 flex items-center gap-1.5"><Mail className="w-3.5 h-3.5" /> Email</p>
-                      <p className="text-xs font-bold text-text-primary truncate">{email}</p>
-                   </div>
-                   <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100/60">
-                      <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-1 flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> Pricing</p>
-                      <p className="text-[10px] font-bold text-text-primary uppercase tracking-tight">Varies by work • {experience} YRS EXP</p>
-                   </div>
-                   <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100/60">
-                      <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-1 flex items-center gap-1.5"><Wrench className="w-3.5 h-3.5" /> Category</p>
-                      <p className="text-xs font-bold text-text-primary uppercase truncate">
-                        {category === 'other'
-                          ? `${suggestedCategory}`
-                          : categories.find(c => c._id === category || c.slug === category)?.name || 'None'}
-                      </p>
-                   </div>
-                   <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100/60 lg:col-span-2">
-                      <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-1 flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> My Address</p>
-                      <p className="text-xs font-bold text-text-primary uppercase tracking-tight truncate">{street}, {city}, {state} , PIN: {zip}</p>
-                   </div>
-                   <div className="p-4 bg-orange-50/50 rounded-2xl border border-orange-100/60">
-                      <p className="text-[9px] font-black text-accent-main uppercase tracking-wider mb-1 flex items-center gap-1.5"><Phone className="w-3.5 h-3.5" /> Phone</p>
-                      <p className="text-xs font-bold text-text-primary truncate">{phone}</p>
-                   </div>
+                  <div className="p-4 bg-white/50 rounded-[18px] border border-white/75">
+                    <p className="text-xs font-semibold text-accent-main mb-1 flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5" /> Email
+                    </p>
+                    <p className="text-sm font-bold text-text-primary truncate">{email}</p>
+                  </div>
+                  <div className="p-4 bg-white/50 rounded-[18px] border border-white/75">
+                    <p className="text-xs font-semibold text-accent-main mb-1 flex items-center gap-1.5">
+                      <DollarSign className="w-3.5 h-3.5" /> Pricing
+                    </p>
+                    <p className="text-xs font-bold text-text-primary">
+                      Varies by work • {experience} Yrs Exp
+                    </p>
+                  </div>
+                  <div className="p-4 bg-white/50 rounded-[18px] border border-white/75">
+                    <p className="text-xs font-semibold text-accent-main mb-1 flex items-center gap-1.5">
+                      <Wrench className="w-3.5 h-3.5" /> Category
+                    </p>
+                    <p className="text-sm font-bold text-text-primary truncate">
+                      {category === 'other'
+                        ? suggestedCategory
+                        : categories.find((c) => c._id === category || c.slug === category)?.name || 'None'}
+                    </p>
+                  </div>
+                  <div className="p-4 bg-white/50 rounded-[18px] border border-white/75 lg:col-span-2">
+                    <p className="text-xs font-semibold text-accent-main mb-1 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5" /> My Address
+                    </p>
+                    <p className="text-sm font-bold text-text-primary leading-relaxed">
+                      {street}, {city}, {state}, PIN: {zip}
+                    </p>
+                  </div>
+                  <div className="p-4 bg-white/50 rounded-[18px] border border-white/75">
+                    <p className="text-xs font-semibold text-accent-main mb-1 flex items-center gap-1.5">
+                      <Phone className="w-3.5 h-3.5" /> Phone
+                    </p>
+                    <p className="text-sm font-bold text-text-primary truncate">{phone}</p>
+                  </div>
                 </div>
 
                 {description && (
-                  <div className="p-5 bg-orange-50/50 rounded-2xl border border-orange-100/60">
-                     <p className="text-[10px] font-black text-accent-main uppercase tracking-wider mb-2 flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5" /> About Me</p>
-                     <p className="text-xs text-text-secondary leading-relaxed font-semibold italic">"{description}"</p>
+                  <div className="p-5 bg-white/50 rounded-[20px] border border-white/75">
+                    <p className="text-xs font-semibold text-accent-main mb-2 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" /> About Me
+                    </p>
+                    <p className="text-sm text-text-secondary leading-relaxed font-medium italic">
+                      &ldquo;{description}&rdquo;
+                    </p>
                   </div>
                 )}
 
-                <div className="p-5 bg-orange-50/50 rounded-2xl border border-orange-100/60">
-                   <p className="text-[10px] font-black text-accent-main uppercase tracking-wider mb-3 flex items-center gap-1.5"><CheckSquare className="w-3.5 h-3.5" /> Verification Document</p>
-                   {idPreview ? (
-                      <div className="relative rounded-xl overflow-hidden border border-gray-200 max-w-xs shadow-xs">
-                         <img src={getImageUrl(idPreview)} alt="Identity Proof" className="w-full h-40 object-cover" />
-                      </div>
-                   ) : (
-                      <div className="p-6 border border-dashed border-gray-300 rounded-xl text-center">
-                         <AlertTriangle className="w-6 h-6 text-amber-500 mx-auto mb-2 opacity-60" />
-                         <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">No verification document uploaded yet.</p>
-                      </div>
-                   )}
+                <div className="p-5 bg-white/50 rounded-[20px] border border-white/75">
+                  <p className="text-xs font-semibold text-accent-main mb-3 flex items-center gap-1.5">
+                    <CheckSquare className="w-4 h-4" /> Verification Document
+                  </p>
+                  {idPreview ? (
+                    <div className="relative rounded-2xl overflow-hidden border border-white/85 max-w-xs shadow-xs bg-white/50">
+                      <img src={getImageUrl(idPreview)} alt="Identity Proof" className="w-full h-40 object-cover" />
+                    </div>
+                  ) : (
+                    <div className="p-6 border border-dashed border-white/85 rounded-2xl text-center bg-white/35">
+                      <AlertTriangle className="w-6 h-6 text-[#9C5700] mx-auto mb-2" />
+                      <p className="text-xs font-semibold text-text-muted">
+                        No verification document uploaded yet.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <PremiumButton
-                  variant="black"
+                  variant="gold"
                   fullWidth
+                  icon={Edit3}
                   onClick={() => setIsEditingProfile(true)}
-                  className="py-3.5 font-black uppercase tracking-wider text-xs !rounded-full"
                 >
-                   <Edit3 className="w-4 h-4 mr-2" /> EDIT MY PROFILE
+                  Edit My Profile
                 </PremiumButton>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-8 animate-slide-up relative z-10">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-gray-100">
+              <form onSubmit={handleSubmit} className="space-y-7 animate-fade-in">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-white/60">
                   <div className="flex flex-col items-center text-center gap-3">
-                    <img src={avatarFile ? URL.createObjectURL(avatarFile) : getImageUrl(user?.avatar, DEFAULT_AVATAR(name || 'U'))} onError={(e) => handleImageError(e, DEFAULT_AVATAR(name || 'U'))} className="w-24 h-24 rounded-2xl object-cover border-2 border-accent-main shadow-xs" />
+                    <img
+                      src={avatarFile ? URL.createObjectURL(avatarFile) : getImageUrl(user?.avatar, DEFAULT_AVATAR(name || 'U'))}
+                      onError={(e) => handleImageError(e, DEFAULT_AVATAR(name || 'U'))}
+                      alt="Avatar"
+                      className="w-24 h-24 rounded-[24px] object-cover border-2 border-white shadow-xs"
+                    />
                     <input type="file" id="avatar-worker" accept="image/*" onChange={(e) => setAvatarFile(e.target.files[0])} className="hidden" />
-                    <label htmlFor="avatar-worker" className="cursor-pointer px-4 py-2 bg-orange-50/80 text-accent-main rounded-xl text-[10px] font-bold border border-orange-100/80 hover:bg-orange-100 transition-all inline-flex items-center gap-2 uppercase tracking-wider shadow-xs"><Camera className="w-4 h-4" /> CHANGE PHOTO</label>
+                    <label
+                      htmlFor="avatar-worker"
+                      className="cursor-pointer min-h-[44px] px-5 py-2.5 bg-white/65 text-accent-main rounded-full text-xs font-semibold border border-white/85 hover:bg-white/90 transition-colors inline-flex items-center gap-2 shadow-xs"
+                    >
+                      <Camera className="w-4 h-4" /> Change Photo
+                    </label>
                   </div>
                   <div className="flex flex-col items-center text-center gap-3">
-                    <div className="w-full h-24 bg-gray-100 rounded-2xl overflow-hidden border border-gray-200"><img src={coverFile ? URL.createObjectURL(coverFile) : getImageUrl(user?.coverImage, DEFAULT_COVER)} onError={(e) => handleImageError(e, DEFAULT_COVER)} className="w-full h-full object-cover" /></div>
+                    <div className="w-full h-24 bg-white/50 rounded-[20px] overflow-hidden border border-white/80">
+                      <img
+                        src={coverFile ? URL.createObjectURL(coverFile) : getImageUrl(user?.coverImage, DEFAULT_COVER)}
+                        onError={(e) => handleImageError(e, DEFAULT_COVER)}
+                        alt="Cover"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                     <input type="file" id="cover-worker" accept="image/*" onChange={(e) => setCoverFile(e.target.files[0])} className="hidden" />
-                    <label htmlFor="cover-worker" className="cursor-pointer px-4 py-2 bg-orange-50/80 text-accent-main rounded-xl text-[10px] font-bold border border-orange-100/80 hover:bg-orange-100 transition-all inline-flex items-center gap-2 uppercase tracking-wider shadow-xs"><Camera className="w-4 h-4" /> CHANGE COVER</label>
+                    <label
+                      htmlFor="cover-worker"
+                      className="cursor-pointer min-h-[44px] px-5 py-2.5 bg-white/65 text-accent-main rounded-full text-xs font-semibold border border-white/85 hover:bg-white/90 transition-colors inline-flex items-center gap-2 shadow-xs"
+                    >
+                      <Camera className="w-4 h-4" /> Change Cover
+                    </label>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="font-sora font-black text-xs text-text-primary uppercase tracking-wider border-l-4 border-accent-main pl-3 mb-6">Personal & Work Info</h4>
+                  <h4 className="font-bold text-xs text-text-primary border-l-4 border-accent-main pl-3 mb-4">
+                    Personal &amp; Work Info
+                  </h4>
                   <FloatingInput id="email" label="Email Address" icon={Mail} value={email} onChange={(e) => setEmail(e.target.value)} required />
                   <FloatingInput id="name" label="Full Name" icon={User} value={name} onChange={(e) => setName(e.target.value)} required />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FloatingInput id="profession" label="Profession (e.g. Electrician)" icon={Wrench} value={profession} onChange={(e) => setProfession(e.target.value)} required />
-                    <div className="relative group">
+                    <div className="relative">
                       <select
                         id="category"
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="w-full bg-white border border-gray-200 rounded-2xl px-4 py-3.5 text-xs font-bold focus:outline-none focus:border-accent-main transition-all text-text-primary appearance-none uppercase tracking-wider"
+                        className="w-full min-h-[48px] px-4 py-3 pr-10 text-sm font-medium appearance-none"
                         required
                       >
-                        <option value="" className="bg-white">Select Category</option>
-                        {categories.map(c => <option key={c._id} value={c._id} className="bg-white">{c.name}</option>)}
-                        <option value="other" className="bg-white font-black text-accent-main">+ OTHER</option>
+                        <option value="">Select Category</option>
+                        {categories.map((c) => (
+                          <option key={c._id} value={c._id}>
+                            {c.name}
+                          </option>
+                        ))}
+                        <option value="other">+ Other</option>
                       </select>
                       <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-text-muted">
                         <ChevronDown className="w-4 h-4" />
@@ -299,115 +357,153 @@ const WorkerProfile = () => {
 
                   {category === 'other' && (
                     <div className="animate-fade-in pt-1">
-                       <FloatingInput
+                      <FloatingInput
                         id="suggestedCategory"
                         label="Enter your service type"
                         icon={Sparkles}
                         value={suggestedCategory}
                         onChange={(e) => setSuggestedCategory(e.target.value)}
                         required
-                       />
+                      />
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 gap-4">
-                    <FloatingInput id="experience" type="number" label="Years of Experience" value={experience} onChange={(e) => setExperience(e.target.value)} required />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-accent-main uppercase tracking-widest ml-1">About Me / Bio</label>
-                    <textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Write a few lines about your work and skills..." className="w-full bg-white border border-gray-200 rounded-2xl p-4 text-xs font-bold focus:outline-none focus:border-accent-main text-text-primary shadow-xs uppercase tracking-wider" />
+                  <FloatingInput id="experience" type="number" label="Years of Experience" value={experience} onChange={(e) => setExperience(e.target.value)} required />
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-accent-main block">About Me / Bio</label>
+                    <textarea
+                      rows={4}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="Write a few lines about your work and skills..."
+                      className="w-full p-4 text-sm font-medium resize-none"
+                    />
                   </div>
                 </div>
 
-                <div className="space-y-4 pt-6 border-t border-gray-100">
-                  <h4 className="font-sora font-black text-xs text-text-primary uppercase tracking-wider border-l-4 border-accent-main pl-3 mb-6">Verification Document</h4>
-                  <div className={`relative border-2 border-dashed rounded-2xl p-6 text-center transition-all ${idFile ? 'border-accent-main bg-orange-50/50' : 'border-gray-200 hover:border-accent-main'}`}>
+                <div className="space-y-4 pt-4 border-t border-white/60">
+                  <h4 className="font-bold text-xs text-text-primary border-l-4 border-accent-main pl-3">
+                    Verification Document
+                  </h4>
+                  <div
+                    className={`relative border-2 border-dashed rounded-[22px] p-6 text-center transition-colors ${
+                      idFile ? 'border-accent-main bg-white/60' : 'border-white/85 bg-white/40 hover:bg-white/60'
+                    }`}
+                  >
                     {idPreview ? (
-                      <div className="space-y-3">
-                         <img src={idFile ? URL.createObjectURL(idFile) : getImageUrl(idPreview)} alt="ID Preview" className="max-h-36 mx-auto rounded-xl shadow-xs border border-gray-200" />
-                         <p className="text-[9px] font-black text-accent-main uppercase tracking-wider">Selected for upload</p>
+                      <div className="space-y-2.5">
+                        <img
+                          src={idFile ? URL.createObjectURL(idFile) : getImageUrl(idPreview)}
+                          alt="ID Preview"
+                          className="max-h-36 mx-auto rounded-2xl shadow-xs border border-white/80"
+                        />
+                        <p className="text-xs font-semibold text-accent-main">Click to replace document</p>
                       </div>
                     ) : (
                       <div className="py-2">
-                         <Upload className="w-6 h-6 text-accent-main mx-auto mb-2 opacity-50" />
-                         <p className="text-xs font-black text-text-primary uppercase tracking-wider">Click to upload ID Proof</p>
+                        <Upload className="w-6 h-6 text-accent-main mx-auto mb-2" />
+                        <p className="text-sm font-bold text-text-primary">Click to upload ID Proof</p>
                       </div>
                     )}
                     <input type="file" id="id-upload-profile" accept="image/*" onChange={handleIdFileChange} className="hidden" />
                     <label htmlFor="id-upload-profile" className="absolute inset-0 cursor-pointer" />
                   </div>
-                  <p className="text-[9px] text-text-muted font-bold uppercase tracking-wider text-center">Identity proof is required for admin approval. Upload Aadhaar Card or any Govt ID.</p>
+                  <p className="text-xs text-text-muted font-medium text-center">
+                    Identity proof is required for admin approval. Upload Aadhaar Card or any Govt ID.
+                  </p>
                 </div>
 
-                <div className="space-y-4 pt-6 border-t border-gray-100">
-                  <h4 className="font-sora font-black text-xs text-text-primary uppercase tracking-wider border-l-4 border-accent-main pl-3 mb-6">My Address</h4>
+                <div className="space-y-4 pt-4 border-t border-white/60">
+                  <h4 className="font-bold text-xs text-text-primary border-l-4 border-accent-main pl-3">
+                    My Address
+                  </h4>
                   <FloatingInput id="street" label="Street Name" icon={MapPin} value={street} onChange={(e) => setStreet(e.target.value)} required />
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FloatingInput id="city" label="City" value={city} onChange={(e) => setCity(e.target.value)} required />
                     <FloatingInput id="state" label="State" value={state} onChange={(e) => setState(e.target.value)} required />
                   </div>
                   <FloatingInput id="zip" label="Pin Code" value={zip} onChange={(e) => setZip(e.target.value)} required />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-gray-100">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/60">
                   <FloatingInput id="phone" label="Phone Number" icon={Phone} value={phone} onChange={(e) => setPhone(e.target.value)} required />
                   <FloatingInput id="whatsapp" label="WhatsApp Number" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-6">
-                   <PremiumButton type="button" variant="outline" fullWidth onClick={() => setIsEditingProfile(false)} className="py-3.5 !rounded-xl">CANCEL</PremiumButton>
-                   <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={saving} className="py-3.5 !rounded-xl font-black">SAVE CHANGES</PremiumButton>
+                <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <PremiumButton type="button" variant="outline" fullWidth onClick={() => setIsEditingProfile(false)}>
+                    Cancel
+                  </PremiumButton>
+                  <PremiumButton type="submit" variant="gold" size="lg" fullWidth loading={saving}>
+                    Save Changes
+                  </PremiumButton>
                 </div>
               </form>
             )}
           </GlassCard>
 
           {/* Security Card */}
-          <GlassCard className="!bg-white/80 backdrop-blur-2xl p-6 sm:p-8 rounded-[2.5rem] shadow-sm border border-white/60 relative overflow-hidden">
-            <div className="flex items-center justify-between mb-6 relative z-10">
+          <GlassCard hover={false} className="p-6 sm:p-8">
+            <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center border border-orange-100">
-                   <Lock className="w-5 h-5 text-accent-main" />
+                <div className="w-10 h-10 rounded-2xl bg-white/65 flex items-center justify-center border border-white/85">
+                  <Lock className="w-5 h-5 text-accent-main" />
                 </div>
                 <div>
-                   <h3 className="font-sora font-black text-lg text-text-primary uppercase tracking-tight">Security</h3>
-                   <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mt-0.5">Change your password</p>
+                  <h3 className="font-bold text-lg text-text-primary">Security</h3>
+                  <p className="text-xs font-medium text-text-muted">Change your password</p>
                 </div>
               </div>
               {!isEditingPassword && (
-                <button
+                <PremiumButton
+                  type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setIsEditingPassword(true)}
-                  className="px-4 py-2 rounded-xl bg-orange-50 border border-orange-100 text-[10px] font-black text-accent-main hover:bg-orange-100 transition-all uppercase tracking-wider shadow-xs"
                 >
-                  CHANGE
-                </button>
+                  Change
+                </PremiumButton>
               )}
             </div>
 
             {!isEditingPassword ? (
-               <p className="text-xs font-semibold text-text-muted uppercase tracking-wider leading-relaxed border-l-2 border-gray-200 pl-4">It is a good idea to change your password every few months to keep your account safe.</p>
+              <p className="text-xs font-medium text-text-secondary leading-relaxed border-l-2 border-accent-main/40 pl-3.5">
+                It is a good idea to change your password every few months to keep your account safe.
+              </p>
             ) : (
-              <form onSubmit={handleChangePassword} className="space-y-6 animate-slide-up mt-6 relative z-10">
-                <div className="space-y-4 pt-6 border-t border-gray-100">
+              <form onSubmit={handleChangePassword} className="space-y-5 animate-fade-in mt-4">
+                <div className="space-y-4 pt-4 border-t border-white/60">
                   <FloatingInput id="wCurrentPassword" label="Current Password" type="password" icon={Lock} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
                   <FloatingInput id="wNewPassword" label="New Password" type="password" icon={Lock} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
                   <FloatingInput id="wConfirmPassword" label="Confirm New Password" type="password" icon={Lock} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                   <PremiumButton type="button" variant="outline" fullWidth onClick={() => setIsEditingPassword(false)} className="py-3.5 !rounded-xl">CANCEL</PremiumButton>
-                   <PremiumButton type="submit" variant="gold" fullWidth loading={pwLoading} icon={Lock} className="py-3.5 !rounded-xl font-black">
-                      UPDATE PASSWORD
-                   </PremiumButton>
+                <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                  <PremiumButton type="button" variant="outline" fullWidth onClick={() => setIsEditingPassword(false)}>
+                    Cancel
+                  </PremiumButton>
+                  <PremiumButton type="submit" variant="gold" fullWidth loading={pwLoading} icon={Lock}>
+                    Update Password
+                  </PremiumButton>
                 </div>
               </form>
             )}
           </GlassCard>
 
-          <div className="lg:hidden px-2">
-            <button onClick={() => { logout(); navigate('/login'); }} className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-xs font-black text-red-600 bg-red-50 border border-red-200 shadow-xs uppercase tracking-wider">
-              <LogOut className="w-5 h-5" /> LOGOUT
-            </button>
+          <div className="desktop:hidden pt-2">
+            <PremiumButton
+              type="button"
+              variant="danger"
+              fullWidth
+              icon={LogOut}
+              onClick={() => {
+                logout();
+                navigate('/login');
+              }}
+            >
+              Sign Out
+            </PremiumButton>
           </div>
         </div>
       )}

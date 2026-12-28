@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Sparkles, Navigation, ShieldCheck, MessageSquare, BarChart2 } from 'lucide-react';
 import GlassCard from '../common/GlassCard';
+import ScrollReveal from '../common/ScrollReveal';
 import API from '../../services/api';
 
 const AIFeaturesSection = () => {
@@ -25,11 +26,11 @@ const AIFeaturesSection = () => {
     try {
       const res = await API.get('/site/settings');
       if (res.success && res.data) {
-        setSettings({
-          aiSectionTitle: res.data.aiSectionTitle || 'Smart Technology for Better Service',
-          aiSectionSubtitle: res.data.aiSectionSubtitle || 'Worklyn uses intelligent tools to make hiring fast and reliable.',
-          aiFeaturesList: res.data.aiFeaturesList?.length > 0 ? res.data.aiFeaturesList : settings.aiFeaturesList,
-        });
+        setSettings((prev) => ({
+          aiSectionTitle: res.data.aiSectionTitle || prev.aiSectionTitle,
+          aiSectionSubtitle: res.data.aiSectionSubtitle || prev.aiSectionSubtitle,
+          aiFeaturesList: res.data.aiFeaturesList?.length > 0 ? res.data.aiFeaturesList : prev.aiFeaturesList,
+        }));
       }
     } catch {
       // Fallback
@@ -39,34 +40,40 @@ const AIFeaturesSection = () => {
   const icons = [Sparkles, FileText, Navigation, ShieldCheck, MessageSquare, BarChart2];
 
   return (
-    <section className="py-16 sm:py-24 bg-[#F8FAFC] border-b border-slate-200/80">
+    <section className="py-12 sm:py-16">
       <div className="container-responsive">
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <span className="text-xs font-bold text-orange-600 uppercase tracking-widest mb-2 block">Features</span>
-          <h2 className="text-2xl sm:text-4xl font-sora font-bold text-slate-900 tracking-tight mb-3 uppercase">
-             {settings.aiSectionTitle}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium uppercase tracking-wider">
-            {settings.aiSectionSubtitle}
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white/55 border border-white/80 text-xs font-semibold text-accent-main mb-3">
+              Features
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-text-primary tracking-tight mb-3">
+              {settings.aiSectionTitle}
+            </h2>
+            <p className="text-sm text-text-secondary font-medium">
+              {settings.aiSectionSubtitle}
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-           {settings.aiFeaturesList.map((feature, i) => {
-             const Icon = icons[i % icons.length];
-             return (
-               <GlassCard key={i} className="p-6 sm:p-8 bg-white border border-slate-200/80 hover:border-slate-300 shadow-xs hover:shadow-md transition-all group">
-                  <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-100 text-orange-600 flex items-center justify-center mb-5 group-hover:bg-orange-600 group-hover:text-white transition-all shadow-xs">
-                     <Icon className="w-6 h-6" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {settings.aiFeaturesList.map((feature, i) => {
+              const Icon = icons[i % icons.length];
+              return (
+                <GlassCard key={i} className="group">
+                  <div className="w-12 h-12 rounded-2xl bg-white/65 border border-white/85 text-accent-main flex items-center justify-center mb-5 group-hover:bg-accent-main group-hover:text-white transition-colors shadow-xs">
+                    <Icon className="w-6 h-6" />
                   </div>
-                  <h3 className="font-sora font-bold text-base text-slate-900 mb-2 tracking-tight group-hover:text-orange-600 transition-colors uppercase">{feature.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                  <h3 className="font-bold text-base text-text-primary mb-2 tracking-tight group-hover:text-accent-main transition-colors">
+                    {feature.title}
+                  </h3>
+                  <p className="text-sm text-text-secondary leading-relaxed font-medium">
                     {feature.description}
                   </p>
-               </GlassCard>
-             );
-           })}
-        </div>
+                </GlassCard>
+              );
+            })}
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );
