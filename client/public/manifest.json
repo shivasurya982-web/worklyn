@@ -1,13 +1,14 @@
 {
-  "name": "Worklyn AI – Verified Local Service Marketplace",
+  "name": "Worklyn – Verified Local Service Marketplace",
   "short_name": "Worklyn",
   "description": "Verified local service marketplace connecting customers with verified local service experts nearby.",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#FFFFFF",
-  "theme_color": "#EA580C",
+  "background_color": "#FBE3D8",
+  "theme_color": "#FBE3D8",
   "icons": [
     {
       "src": "/pwa-192x192.png",
