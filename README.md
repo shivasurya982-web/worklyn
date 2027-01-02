@@ -304,7 +304,7 @@ Do not copy the example deployment URLs as your own; use the URLs created for yo
 
 **Shiva Surya J**
 
-GitHub: [Add your GitHub profile URL](https://github.com/)
+GitHub: https://github.com/shivasurya982-web
 
 ---
 
